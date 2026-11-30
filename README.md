@@ -34,8 +34,8 @@ Cấu trúc thư mục mặc định (`EMO_BASE=~/emo`):
 
 ```
 ~/emo/
-  emo-ocsort-jetson/                      # repo này
-  emo-ocsort-jetson/third_party/TrackEval # git clone https://github.com/JonathonLuiten/TrackEval && git checkout 12c8791
+  EmoOcSortJetson/                        # repo này
+  EmoOcSortJetson/third_party/TrackEval   # git clone https://github.com/JonathonLuiten/TrackEval && git checkout 12c8791
   yolov5/                                 # git clone https://github.com/ultralytics/yolov5 && git checkout af08ba156fd58ed5b0fe7e4e58a22c72c3cdd0ce
   yolov5x.pt                              # https://github.com/ultralytics/yolov5/releases/download/v7.0/yolov5x.pt
   Vehicle_Tracking_MOT/                   # dữ liệu (không nằm trong repo)
@@ -70,7 +70,7 @@ Toàn bộ quy trình đo trên Jetson: MAXN, `jetson_clocks`, ghi `tegrastats`,
 TensorRT, chạy 1 luồng, chạy 4 luồng (quét k, offline), so sánh TensorRT với PyTorch:
 
 ```
-cd ~/emo/emo-ocsort-jetson
+cd ~/emo/EmoOcSortJetson
 bash tools/jetson_run.sh
 ```
 

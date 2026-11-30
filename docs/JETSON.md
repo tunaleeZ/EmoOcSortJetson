@@ -32,8 +32,8 @@ Mục tiêu: chạy lại trên Jetson Orin AGX cấu hình đã chốt khi đo 
 
 ```
 $HOME/emo/
-  emo-ocsort-jetson/    # repo này (git clone)
-  emo-ocsort-jetson/third_party/TrackEval   # git clone + checkout 12c8791
+  EmoOcSortJetson/    # repo này (git clone)
+  EmoOcSortJetson/third_party/TrackEval   # git clone + checkout 12c8791
   yolov5/               # git clone ultralytics/yolov5 + checkout af08ba156fd58ed5b0fe7e4e58a22c72c3cdd0ce
   Vehicle_Tracking_MOT/ # dữ liệu đã chuyển đổi (không nằm trong repo)
   yolov5x.pt            # weights COCO v7.0, SHA-256 9f27a794fa0308e2606f90565164571d6f0a0ba18a3ce2e5e5d323b71c157859
@@ -42,7 +42,7 @@ $HOME/emo/
 ## 4. Chạy
 
 ```
-cd $HOME/emo/emo-ocsort-jetson
+cd $HOME/emo/EmoOcSortJetson
 bash tools/jetson_run.sh          # các bước 0-6, xem bảng dưới
 ```
 
