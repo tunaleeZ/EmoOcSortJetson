@@ -1,0 +1,93 @@
+{
+  "mode": "realtime",
+  "async_gpu": true,
+  "closed_form_advance": true,
+  "tracker_procs": false,
+  "streams": 4,
+  "wall_s": 17.73,
+  "ticks": 706,
+  "frames_total": 2040,
+  "frames_processed": 976,
+  "frames_dropped": 1064,
+  "drop_ratio": 0.5216,
+  "skip_ratio_of_processed": 0.749,
+  "detect_ratio_of_all": 0.1201,
+  "throughput_fps": 55.1,
+  "demand_fps": 120.0,
+  "det_busy_ratio": 0.3939,
+  "batch_hist": {
+    "1": 39,
+    "2": 103
+  },
+  "ms_per_processed_frame": {
+    "decision": 0.0,
+    "advance": 3.733,
+    "est": 6.072,
+    "det": 7.155,
+    "track": 5.614,
+    "ipc": 0.0,
+    "tick": 15.542
+  },
+  "det_ms_per_batch": {
+    "1": 29.38,
+    "2": 56.68
+  },
+  "det_infer_ms_per_batch": {
+    "1": 18.85,
+    "2": 34.01
+  },
+  "per_stream": [
+    {
+      "sid": 0,
+      "offset_s": 0.0,
+      "processed": 250,
+      "dropped": 260,
+      "skipped": 187,
+      "latency_ms_mean": 54.0,
+      "latency_ms_p95": 201.6,
+      "latency_ms_p99": 230.0,
+      "latency_ms_max": 243.9
+    },
+    {
+      "sid": 1,
+      "offset_s": 0.25,
+      "processed": 244,
+      "dropped": 266,
+      "skipped": 183,
+      "latency_ms_mean": 63.3,
+      "latency_ms_p95": 228.4,
+      "latency_ms_p99": 251.1,
+      "latency_ms_max": 277.5
+    },
+    {
+      "sid": 2,
+      "offset_s": 0.5,
+      "processed": 242,
+      "dropped": 268,
+      "skipped": 181,
+      "latency_ms_mean": 57.9,
+      "latency_ms_p95": 194.4,
+      "latency_ms_p99": 221.1,
+      "latency_ms_max": 237.8
+    },
+    {
+      "sid": 3,
+      "offset_s": 0.75,
+      "processed": 240,
+      "dropped": 270,
+      "skipped": 180,
+      "latency_ms_mean": 70.9,
+      "latency_ms_p95": 236.4,
+      "latency_ms_p99": 253.2,
+      "latency_ms_max": 257.3
+    }
+  ],
+  "latency_ms_mean": 61.5,
+  "latency_ms_p95": 212.2,
+  "latency_ms_p99": 247.2,
+  "latency_ms_max": 277.5,
+  "t_start_wall": 1796059025.885524,
+  "t_end_wall": 1796059043.6133723,
+  "decode_ms_per_frame": 5.63,
+  "tracker_process_startup_s": null
+}
