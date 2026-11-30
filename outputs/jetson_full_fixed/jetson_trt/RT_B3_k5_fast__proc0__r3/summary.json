@@ -1,0 +1,95 @@
+{
+  "mode": "realtime",
+  "async_gpu": true,
+  "closed_form_advance": true,
+  "tracker_procs": false,
+  "streams": 4,
+  "wall_s": 17.73,
+  "ticks": 481,
+  "frames_total": 2040,
+  "frames_processed": 923,
+  "frames_dropped": 1117,
+  "drop_ratio": 0.5475,
+  "skip_ratio_of_processed": 0.8321,
+  "detect_ratio_of_all": 0.076,
+  "throughput_fps": 52.1,
+  "demand_fps": 120.0,
+  "det_busy_ratio": 0.2069,
+  "batch_hist": {
+    "1": 79,
+    "2": 38
+  },
+  "ms_per_processed_frame": {
+    "decision": 0.0,
+    "advance": 5.606,
+    "est": 7.405,
+    "det": 3.976,
+    "track": 4.724,
+    "ipc": 0.0,
+    "tick": 17.852
+  },
+  "det_ms_per_batch": {
+    "1": 26.68,
+    "2": 41.1
+  },
+  "det_infer_ms_per_batch": {
+    "1": 8.76,
+    "2": 14.55
+  },
+  "per_stream": [
+    {
+      "sid": 0,
+      "offset_s": 0.0,
+      "processed": 236,
+      "dropped": 274,
+      "skipped": 196,
+      "latency_ms_mean": 44.3,
+      "latency_ms_p95": 188.4,
+      "latency_ms_p99": 232.8,
+      "latency_ms_max": 289.7
+    },
+    {
+      "sid": 1,
+      "offset_s": 0.25,
+      "processed": 233,
+      "dropped": 277,
+      "skipped": 194,
+      "latency_ms_mean": 54.0,
+      "latency_ms_p95": 221.9,
+      "latency_ms_p99": 289.2,
+      "latency_ms_max": 308.8
+    },
+    {
+      "sid": 2,
+      "offset_s": 0.5,
+      "processed": 227,
+      "dropped": 283,
+      "skipped": 189,
+      "latency_ms_mean": 67.7,
+      "latency_ms_p95": 215.0,
+      "latency_ms_p99": 292.5,
+      "latency_ms_max": 308.1
+    },
+    {
+      "sid": 3,
+      "offset_s": 0.75,
+      "processed": 227,
+      "dropped": 283,
+      "skipped": 189,
+      "latency_ms_mean": 71.2,
+      "latency_ms_p95": 222.6,
+      "latency_ms_p99": 270.6,
+      "latency_ms_max": 279.7
+    }
+  ],
+  "latency_ms_mean": 59.1,
+  "latency_ms_p95": 208.6,
+  "latency_ms_p99": 280.0,
+  "latency_ms_max": 308.8,
+  "frame_events_file": "frame_events.jsonl",
+  "frame_events_count": 2040,
+  "t_start_wall": 1796052535.0373285,
+  "t_end_wall": 1796052552.7691793,
+  "decode_ms_per_frame": 5.62,
+  "tracker_process_startup_s": null
+}

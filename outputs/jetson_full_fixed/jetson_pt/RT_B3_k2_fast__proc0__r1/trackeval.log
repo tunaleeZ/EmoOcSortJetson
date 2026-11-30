@@ -1,0 +1,87 @@
+
+CLEAR Config:
+THRESHOLD            : 0.5                           
+PRINT_CONFIG         : True                          
+
+Identity Config:
+THRESHOLD            : 0.5                           
+PRINT_CONFIG         : True                          
+
+Evaluating 4 tracker(s) on 1 sequence(s) for 1 class(es) on MotChallenge2DBox dataset using the following metrics: HOTA, CLEAR, Identity, Count
+
+
+Evaluating RT_B3_k2_fast__proc0__r1_s0
+
+
+HOTA: RT_B3_k2_fast__proc0__r1_s0-pedestrianHOTA      DetA      AssA      DetRe     DetPr     AssRe     AssPr     LocA      OWTA      HOTA(0)   LocA(0)   HOTALocA(0)
+VNTraffic                          28.916    26.864    31.174    27.763    83.818    32.214    86.469    87.716    29.411    33.513    84.991    28.483    
+COMBINED                           28.916    26.864    31.174    27.763    83.818    32.214    86.469    87.716    29.411    33.513    84.991    28.483    
+
+CLEAR: RT_B3_k2_fast__proc0__r1_s0-pedestrianMOTA      MOTP      MODA      CLR_Re    CLR_Pr    MTR       PTR       MLR       sMOTA     CLR_TP    CLR_FN    CLR_FP    IDSW      MT        PT        ML        Frag      
+VNTraffic                          29.222    86.175    29.322    31.223    94.263    0         68.235    31.765    24.906    4995      11003     304       16        0         58        27        140       
+COMBINED                           29.222    86.175    29.322    31.223    94.263    0         68.235    31.765    24.906    4995      11003     304       16        0         58        27        140       
+
+Identity: RT_B3_k2_fast__proc0__r1_s0-pedestrianIDF1      IDR       IDP       IDTP      IDFN      IDFP      
+VNTraffic                          44.983    29.941    90.394    4790      11208     509       
+COMBINED                           44.983    29.941    90.394    4790      11208     509       
+
+Count: RT_B3_k2_fast__proc0__r1_s0-pedestrianDets      GT_Dets   IDs       GT_IDs    
+VNTraffic                          5299      15998     79        85        
+COMBINED                           5299      15998     79        85        
+
+Evaluating RT_B3_k2_fast__proc0__r1_s1
+
+
+HOTA: RT_B3_k2_fast__proc0__r1_s1-pedestrianHOTA      DetA      AssA      DetRe     DetPr     AssRe     AssPr     LocA      OWTA      HOTA(0)   LocA(0)   HOTALocA(0)
+VNTraffic                          28.358    26.538    30.345    27.443    83.608    31.395    86.164    87.844    28.852    32.661    85.23     27.837    
+COMBINED                           28.358    26.538    30.345    27.443    83.608    31.395    86.164    87.844    28.852    32.661    85.23     27.837    
+
+CLEAR: RT_B3_k2_fast__proc0__r1_s1-pedestrianMOTA      MOTP      MODA      CLR_Re    CLR_Pr    MTR       PTR       MLR       sMOTA     CLR_TP    CLR_FN    CLR_FP    IDSW      MT        PT        ML        Frag      
+VNTraffic                          28.797    86.325    28.897    30.86     94.02     0         67.059    32.941    24.577    4937      11061     314       16        0         57        28        112       
+COMBINED                           28.797    86.325    28.897    30.86     94.02     0         67.059    32.941    24.577    4937      11061     314       16        0         57        28        112       
+
+Identity: RT_B3_k2_fast__proc0__r1_s1-pedestrianIDF1      IDR       IDP       IDTP      IDFN      IDFP      
+VNTraffic                          44.021    29.235    89.069    4677      11321     574       
+COMBINED                           44.021    29.235    89.069    4677      11321     574       
+
+Count: RT_B3_k2_fast__proc0__r1_s1-pedestrianDets      GT_Dets   IDs       GT_IDs    
+VNTraffic                          5251      15998     77        85        
+COMBINED                           5251      15998     77        85        
+
+Evaluating RT_B3_k2_fast__proc0__r1_s2
+
+
+HOTA: RT_B3_k2_fast__proc0__r1_s2-pedestrianHOTA      DetA      AssA      DetRe     DetPr     AssRe     AssPr     LocA      OWTA      HOTA(0)   LocA(0)   HOTALocA(0)
+VNTraffic                          26.622    24.736    28.703    25.544    83.366    29.698    84.879    87.882    27.068    30.573    85.275    26.071    
+COMBINED                           26.622    24.736    28.703    25.544    83.366    29.698    84.879    87.882    27.068    30.573    85.275    26.071    
+
+CLEAR: RT_B3_k2_fast__proc0__r1_s2-pedestrianMOTA      MOTP      MODA      CLR_Re    CLR_Pr    MTR       PTR       MLR       sMOTA     CLR_TP    CLR_FN    CLR_FP    IDSW      MT        PT        ML        Frag      
+VNTraffic                          26.66     86.41     26.753    28.697    93.656    0         64.706    35.294    22.76     4591      11407     311       15        0         55        30        113       
+COMBINED                           26.66     86.41     26.753    28.697    93.656    0         64.706    35.294    22.76     4591      11407     311       15        0         55        30        113       
+
+Identity: RT_B3_k2_fast__proc0__r1_s2-pedestrianIDF1      IDR       IDP       IDTP      IDFN      IDFP      
+VNTraffic                          41.321    26.991    88.086    4318      11680     584       
+COMBINED                           41.321    26.991    88.086    4318      11680     584       
+
+Count: RT_B3_k2_fast__proc0__r1_s2-pedestrianDets      GT_Dets   IDs       GT_IDs    
+VNTraffic                          4902      15998     78        85        
+COMBINED                           4902      15998     78        85        
+
+Evaluating RT_B3_k2_fast__proc0__r1_s3
+
+
+HOTA: RT_B3_k2_fast__proc0__r1_s3-pedestrianHOTA      DetA      AssA      DetRe     DetPr     AssRe     AssPr     LocA      OWTA      HOTA(0)   LocA(0)   HOTALocA(0)
+VNTraffic                          26.284    24.499    28.234    25.207    84.506    29.179    84.433    88.108    26.673    30.127    85.574    25.781    
+COMBINED                           26.284    24.499    28.234    25.207    84.506    29.179    84.433    88.108    26.673    30.127    85.574    25.781    
+
+CLEAR: RT_B3_k2_fast__proc0__r1_s3-pedestrianMOTA      MOTP      MODA      CLR_Re    CLR_Pr    MTR       PTR       MLR       sMOTA     CLR_TP    CLR_FN    CLR_FP    IDSW      MT        PT        ML        Frag      
+VNTraffic                          26.453    86.734    26.541    28.185    94.489    0         63.529    36.471    22.714    4509      11489     263       14        0         54        31        114       
+COMBINED                           26.453    86.734    26.541    28.185    94.489    0         63.529    36.471    22.714    4509      11489     263       14        0         54        31        114       
+
+Identity: RT_B3_k2_fast__proc0__r1_s3-pedestrianIDF1      IDR       IDP       IDTP      IDFN      IDFP      
+VNTraffic                          40.924    26.566    89.061    4250      11748     522       
+COMBINED                           40.924    26.566    89.061    4250      11748     522       
+
+Count: RT_B3_k2_fast__proc0__r1_s3-pedestrianDets      GT_Dets   IDs       GT_IDs    
+VNTraffic                          4772      15998     73        85        
+COMBINED                           4772      15998     73        85        
