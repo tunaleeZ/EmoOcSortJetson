@@ -1,0 +1,59 @@
+{
+  "mode": "realtime",
+  "async_gpu": true,
+  "closed_form_advance": true,
+  "tracker_procs": false,
+  "streams": 1,
+  "wall_s": 17.03,
+  "ticks": 960,
+  "frames_total": 510,
+  "frames_processed": 480,
+  "frames_dropped": 30,
+  "drop_ratio": 0.0588,
+  "skip_ratio_of_processed": 0.0,
+  "detect_ratio_of_all": 0.9412,
+  "throughput_fps": 28.2,
+  "demand_fps": 30.0,
+  "det_busy_ratio": 0.7419,
+  "batch_hist": {
+    "1": 480
+  },
+  "ms_per_processed_frame": {
+    "decision": 0.0,
+    "advance": 0.268,
+    "est": 0.0,
+    "det": 26.33,
+    "track": 8.538,
+    "ipc": 0.0,
+    "tick": 8.979
+  },
+  "det_ms_per_batch": {
+    "1": 26.33
+  },
+  "det_infer_ms_per_batch": {
+    "1": 18.71
+  },
+  "per_stream": [
+    {
+      "sid": 0,
+      "offset_s": 0.0,
+      "processed": 480,
+      "dropped": 30,
+      "skipped": 0,
+      "latency_ms_mean": 57.0,
+      "latency_ms_p95": 66.9,
+      "latency_ms_p99": 68.6,
+      "latency_ms_max": 132.0
+    }
+  ],
+  "latency_ms_mean": 57.0,
+  "latency_ms_p95": 66.9,
+  "latency_ms_p99": 68.6,
+  "latency_ms_max": 132.0,
+  "frame_events_file": "frame_events.jsonl",
+  "frame_events_count": 510,
+  "t_start_wall": 1796054131.7503598,
+  "t_end_wall": 1796054148.7852905,
+  "decode_ms_per_frame": 5.62,
+  "tracker_process_startup_s": null
+}

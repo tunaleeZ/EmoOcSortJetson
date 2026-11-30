@@ -1,0 +1,42 @@
+{
+  "VNTraffic": {
+    "frames": 510,
+    "detector": "live",
+    "frames_detected": 510,
+    "frames_skipped": 0,
+    "skip_ratio": 0.0,
+    "decode_ms": 4.731,
+    "decision_ms": 0.0,
+    "est_ms_on_skipped": null,
+    "track_ms_on_detected": 8.989,
+    "mean_dets_per_detected_frame": 48.518,
+    "mean_tracks_per_frame": 30.208,
+    "det_total_ms_on_detected": 35.035,
+    "det_infer_ms_on_detected": 27.263,
+    "proc_ms_per_frame": 44.02,
+    "fps_proc": 22.7,
+    "fps_with_decode": 20.5,
+    "rows_kept": 15117,
+    "rows_removed_outside_gt_range": 289
+  },
+  "AICC22-Custom": {
+    "frames": 200,
+    "detector": "live",
+    "frames_detected": 200,
+    "frames_skipped": 0,
+    "skip_ratio": 0.0,
+    "decode_ms": 2.278,
+    "decision_ms": 0.0,
+    "est_ms_on_skipped": null,
+    "track_ms_on_detected": 4.122,
+    "mean_dets_per_detected_frame": 13.215,
+    "mean_tracks_per_frame": 8.005,
+    "det_total_ms_on_detected": 32.732,
+    "det_infer_ms_on_detected": 27.298,
+    "proc_ms_per_frame": 36.85,
+    "fps_proc": 27.1,
+    "fps_with_decode": 25.6,
+    "rows_kept": 1582,
+    "rows_removed_outside_gt_range": 19
+  }
+}
