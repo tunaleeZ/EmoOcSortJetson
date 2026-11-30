@@ -1,0 +1,71 @@
+{
+  "exp": "RT1_B1__proc1__r1",
+  "seq": "VNTraffic",
+  "streams": 1,
+  "offsets_s": [
+    0.0
+  ],
+  "mode": "realtime",
+  "fps": 30.0,
+  "frames_per_stream": 510,
+  "source_frames_count": 510,
+  "requested_duration_s": null,
+  "policy": {
+    "name": "none",
+    "k": 4,
+    "sim_thresh": 0.75,
+    "afd": true,
+    "drops_count": false
+  },
+  "tracker": {
+    "det_thresh": 0.3,
+    "max_age": 30,
+    "min_hits": 3,
+    "iou_threshold": 0.3,
+    "delta_t": 3,
+    "asso_func": "iou",
+    "inertia": 0.2,
+    "use_byte": false,
+    "skip_mode": "V1",
+    "skip_oru": true,
+    "vectorized": false
+  },
+  "fp16": true,
+  "async_gpu": true,
+  "closed_form_advance": true,
+  "cuda_graph": true,
+  "switch_interval_s": 0.0005,
+  "device": "Orin",
+  "decode_ms_per_frame_measured_separately": 5.59,
+  "paths": {
+    "code_root": "/home/orin/emo/EmoOcSortJetson",
+    "data_root": "/home/orin/emo/Vehicle_Tracking_MOT",
+    "weights": "/home/orin/emo/engines",
+    "yolov5_dir": "/home/orin/emo/yolov5",
+    "trackeval_dir": "/home/orin/emo/EmoOcSortJetson/third_party/TrackEval",
+    "output_root": "/home/orin/emo/EmoOcSortJetson/outputs/jetson_full"
+  },
+  "tracker_procs": true,
+  "pin_trackers": false,
+  "use_cache": false,
+  "dets_cache_tag": "yolov5x_384x640_fp16_conf0.1_iou0.45_agn_c2-3-5-7",
+  "nvpmodel_status": {
+    "returncode": 0,
+    "stdout": "NV Power Mode: MAXN\n0",
+    "stderr": ""
+  },
+  "jetson_clocks_status": {
+    "returncode": 1,
+    "stdout": "SOC family:tegra234  Machine:NVIDIA Jetson AGX Orin Developer Kit\nError: Run this script(/usr/bin/jetson_clocks) as a root user",
+    "stderr": ""
+  },
+  "temperature_initial_raw": "11-30-2026 18:37:11 RAM 6997/30697MB (lfb 1x4MB) SWAP 0/15349MB (cached 0MB) CPU [0%@2201,0%@2201,0%@2201,1%@2201,0%@2201,0%@2201,0%@2201,0%@2201,97%@2201,0%@2201,0%@2201,0%@2201] GR3D_FREQ 5% cpu@48.875C soc2@44.875C soc0@45.687C gpu@43.718C tj@48.875C soc1@44.218C VDD_GPU_SOC 6002mW/11881mW VDD_CPU_CV 2800mW/2652mW VIN_SYS_5V0 4313mW/4648mW",
+  "sysmon": {
+    "enabled": true,
+    "interval_s": 0.5,
+    "source": "log",
+    "log_path": "/home/orin/emo/EmoOcSortJetson/outputs/jetson_full/tegrastats_20261130_183444.log",
+    "tegrastats_pid": "3535"
+  },
+  "started": "2026-11-30 18:37:11"
+}

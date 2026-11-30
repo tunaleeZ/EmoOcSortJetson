@@ -1,0 +1,30 @@
+
+CLEAR Config:
+THRESHOLD            : 0.5                           
+PRINT_CONFIG         : True                          
+
+Identity Config:
+THRESHOLD            : 0.5                           
+PRINT_CONFIG         : True                          
+
+Evaluating 1 tracker(s) on 1 sequence(s) for 1 class(es) on MotChallenge2DBox dataset using the following metrics: HOTA, CLEAR, Identity, Count
+
+
+Evaluating RT1_B1__proc1__r2_s0
+
+
+HOTA: RT1_B1__proc1__r2_s0-pedestrianHOTA      DetA      AssA      DetRe     DetPr     AssRe     AssPr     LocA      OWTA      HOTA(0)   LocA(0)   HOTALocA(0)
+VNTraffic                          70.899    72.472    69.567    77.399    87.538    72.161    90.622    89.99     73.369    79.611    88.299    70.296    
+COMBINED                           70.899    72.472    69.567    77.399    87.538    72.161    90.622    89.99     73.369    79.611    88.299    70.296    
+
+CLEAR: RT1_B1__proc1__r2_s0-pedestrianMOTA      MOTP      MODA      CLR_Re    CLR_Pr    MTR       PTR       MLR       sMOTA     CLR_TP    CLR_FN    CLR_FP    IDSW      MT        PT        ML        Frag      
+VNTraffic                          81.679    88.716    81.929    85.173    96.331    72.941    21.176    5.8824    72.068    13626     2372      519       40        62        18        5         227       
+COMBINED                           81.679    88.716    81.929    85.173    96.331    72.941    21.176    5.8824    72.068    13626     2372      519       40        62        18        5         227       
+
+Identity: RT1_B1__proc1__r2_s0-pedestrianIDF1      IDR       IDP       IDTP      IDFN      IDFP      
+VNTraffic                          81.843    77.103    87.204    12335     3663      1810      
+COMBINED                           81.843    77.103    87.204    12335     3663      1810      
+
+Count: RT1_B1__proc1__r2_s0-pedestrianDets      GT_Dets   IDs       GT_IDs    
+VNTraffic                          14145     15998     121       85        
+COMBINED                           14145     15998     121       85        

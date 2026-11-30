@@ -1,0 +1,101 @@
+{
+  "mode": "realtime",
+  "async_gpu": true,
+  "closed_form_advance": true,
+  "tracker_procs": false,
+  "streams": 4,
+  "wall_s": 17.94,
+  "ticks": 147,
+  "frames_total": 2040,
+  "frames_processed": 258,
+  "frames_dropped": 1782,
+  "drop_ratio": 0.8735,
+  "skip_ratio_of_processed": 0.0,
+  "detect_ratio_of_all": 0.1265,
+  "throughput_fps": 14.4,
+  "demand_fps": 120.0,
+  "det_busy_ratio": 0.3256,
+  "batch_hist": {
+    "1": 6,
+    "2": 5,
+    "3": 2,
+    "4": 59
+  },
+  "ms_per_processed_frame": {
+    "decision": 0.0,
+    "advance": 11.374,
+    "est": 0.0,
+    "det": 22.637,
+    "track": 35.269,
+    "ipc": 0.0,
+    "tick": 46.801
+  },
+  "det_ms_per_batch": {
+    "1": 42.17,
+    "2": 48.15,
+    "3": 68.68,
+    "4": 88.29
+  },
+  "det_infer_ms_per_batch": {
+    "1": 18.74,
+    "2": 33.67,
+    "3": 47.51,
+    "4": 60.65
+  },
+  "per_stream": [
+    {
+      "sid": 0,
+      "offset_s": 0.0,
+      "processed": 70,
+      "dropped": 440,
+      "skipped": 0,
+      "latency_ms_mean": 180.6,
+      "latency_ms_p95": 235.7,
+      "latency_ms_p99": 348.9,
+      "latency_ms_max": 582.2
+    },
+    {
+      "sid": 1,
+      "offset_s": 0.25,
+      "processed": 65,
+      "dropped": 445,
+      "skipped": 0,
+      "latency_ms_mean": 217.9,
+      "latency_ms_p95": 282.7,
+      "latency_ms_p99": 326.0,
+      "latency_ms_max": 386.0
+    },
+    {
+      "sid": 2,
+      "offset_s": 0.5,
+      "processed": 62,
+      "dropped": 448,
+      "skipped": 0,
+      "latency_ms_mean": 263.1,
+      "latency_ms_p95": 344.1,
+      "latency_ms_p99": 368.5,
+      "latency_ms_max": 381.1
+    },
+    {
+      "sid": 3,
+      "offset_s": 0.75,
+      "processed": 61,
+      "dropped": 449,
+      "skipped": 0,
+      "latency_ms_mean": 299.6,
+      "latency_ms_p95": 388.3,
+      "latency_ms_p99": 424.0,
+      "latency_ms_max": 439.6
+    }
+  ],
+  "latency_ms_mean": 238.0,
+  "latency_ms_p95": 373.8,
+  "latency_ms_p99": 399.8,
+  "latency_ms_max": 582.2,
+  "frame_events_file": "frame_events.jsonl",
+  "frame_events_count": 2040,
+  "t_start_wall": 1796041133.107731,
+  "t_end_wall": 1796041151.043166,
+  "decode_ms_per_frame": 5.63,
+  "tracker_process_startup_s": null
+}

@@ -1,0 +1,538 @@
+{
+  "window": {
+    "t_start": 1796040330.9259849,
+    "t_end": 1796040348.6680899,
+    "duration_s": 17.74210500717163,
+    "samples": 35,
+    "sample_source": "proc",
+    "sample_gap_max_s": 1.0,
+    "sample_gap_reason": null,
+    "gaps": [
+      {
+        "source": "log",
+        "start": 1796040331.5,
+        "end": 1796040332.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040332.5,
+        "end": 1796040333.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040333.5,
+        "end": 1796040334.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040334.5,
+        "end": 1796040335.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040335.5,
+        "end": 1796040336.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040336.5,
+        "end": 1796040337.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040337.5,
+        "end": 1796040338.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040338.5,
+        "end": 1796040339.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040339.5,
+        "end": 1796040340.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040340.5,
+        "end": 1796040341.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040341.5,
+        "end": 1796040342.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040342.5,
+        "end": 1796040343.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040343.5,
+        "end": 1796040344.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040344.5,
+        "end": 1796040345.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040345.5,
+        "end": 1796040346.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040346.5,
+        "end": 1796040347.5,
+        "duration_s": 1.0
+      },
+      {
+        "source": "log",
+        "start": 1796040347.5,
+        "end": 1796040348.5,
+        "duration_s": 1.0
+      }
+    ],
+    "long_window_s": 60.0
+  },
+  "cpu": {
+    "total_load_pct": {
+      "mean": 14.29243741452625,
+      "p50": 14.480525543550753,
+      "p95": 15.728675059767497,
+      "max": 16.009496106134762
+    },
+    "core_mean_pct": [
+      17.287832935371952,
+      18.940959680575528,
+      24.006736320901986,
+      4.516572343223004,
+      22.25618972863871,
+      16.40143398018548,
+      12.20154347453267,
+      6.299508374778482,
+      13.174435488481107,
+      10.447882009946836,
+      15.665356032522899,
+      10.310798605156348
+    ],
+    "max_core_mean_pct": 24.006736320901986,
+    "cores_over_50_mean": 0,
+    "hottest_core_util_pct_p50": 40.816326530612244,
+    "core_freq_mhz_min": 2201.0,
+    "core_freq_below_max_ratio": 0.0
+  },
+  "gpu": {
+    "gpu_util_pct": {
+      "mean": 40.361111111111114,
+      "p50": 29.0,
+      "p95": 99.0,
+      "max": 99.0
+    },
+    "gpu_freq_mhz": {
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "mem": {
+    "ram_used_mb": {
+      "mean": 7914.055555555556,
+      "p50": 7915.5,
+      "p95": 7923.0,
+      "max": 7923.0
+    },
+    "swap_used_mb_max": 0,
+    "processes": [
+      {
+        "label": "main",
+        "pid": 5294,
+        "rss_mb_max": 5274.7890625,
+        "pss_mb_max": 4152.169921875,
+        "cpu_pct_mean": 48.134097879294835,
+        "cpu_pct_reason": null,
+        "pss_reason": null,
+        "cpu_seconds": 8.19
+      },
+      {
+        "label": "child_5296",
+        "pid": 5296,
+        "rss_mb_max": 11.20703125,
+        "pss_mb_max": 5.4501953125,
+        "cpu_pct_mean": 0.0,
+        "cpu_pct_reason": null,
+        "pss_reason": null,
+        "cpu_seconds": 0
+      },
+      {
+        "label": "tracker_0",
+        "pid": 5297,
+        "rss_mb_max": 107.25,
+        "pss_mb_max": 60.1064453125,
+        "cpu_pct_mean": 26.21221300293041,
+        "cpu_pct_reason": null,
+        "pss_reason": null,
+        "cpu_seconds": 4.46
+      },
+      {
+        "label": "tracker_1",
+        "pid": 5298,
+        "rss_mb_max": 108.2109375,
+        "pss_mb_max": 60.40234375,
+        "cpu_pct_mean": 26.62363352534039,
+        "cpu_pct_reason": null,
+        "pss_reason": null,
+        "cpu_seconds": 4.53
+      },
+      {
+        "label": "tracker_2",
+        "pid": 5299,
+        "rss_mb_max": 108.203125,
+        "pss_mb_max": 60.322265625,
+        "cpu_pct_mean": 27.035036572157374,
+        "cpu_pct_reason": null,
+        "pss_reason": null,
+        "cpu_seconds": 4.6
+      },
+      {
+        "label": "tracker_3",
+        "pid": 5300,
+        "rss_mb_max": 107.5625,
+        "pss_mb_max": 60.30078125,
+        "cpu_pct_mean": 26.035927491218573,
+        "cpu_pct_reason": null,
+        "pss_reason": null,
+        "cpu_seconds": 4.43
+      },
+      {
+        "label": "tegrastats",
+        "pid": 5327,
+        "rss_mb_max": 13.546875,
+        "pss_mb_max": 7.296875,
+        "cpu_pct_mean": 17.807856125918963,
+        "cpu_pct_reason": null,
+        "pss_reason": null,
+        "cpu_seconds": 3.03
+      },
+      {
+        "label": "tegrastats",
+        "pid": 3535,
+        "rss_mb_max": 2.28515625,
+        "pss_mb_max": 0.3359375,
+        "cpu_pct_mean": 0.23509589407612866,
+        "cpu_pct_reason": null,
+        "pss_reason": null,
+        "cpu_seconds": 0.040000000000000036
+      }
+    ],
+    "total_pss_mb_max": 4406.384765625
+  },
+  "power": {
+    "VDD_GPU_SOC": {
+      "mean_mw": 20216.63888888889,
+      "p95_mw": 21617.0,
+      "max_mw": 22017.0
+    },
+    "VDD_CPU_CV": {
+      "mean_mw": 3391.027777777778,
+      "p95_mw": 3604.0,
+      "max_mw": 3604.0
+    },
+    "VIN_SYS_5V0": {
+      "mean_mw": 5416.805555555556,
+      "p95_mw": 5617.0,
+      "max_mw": 5718.0
+    }
+  },
+  "thermal": {
+    "max_c": {
+      "cpu": 56.5,
+      "soc2": 51.906,
+      "soc0": 52.375,
+      "gpu": 53.75,
+      "tj": 56.5,
+      "soc1": 50.437
+    },
+    "throttle_suspected": false,
+    "throttle_evidence": {
+      "cpu_peak_observed_mhz": 2201.0,
+      "cpu_samples_below_peak": 0,
+      "gpu_samples_below_peak": null,
+      "temperature_warning_exceeded": false,
+      "note": "below-peak frequency plus an exceeded temperature warning is a suspicion only; locked-clock and hardware throttle status are unavailable"
+    },
+    "warning_threshold_c": 80.0
+  },
+  "monitor_overhead": {
+    "processes": {
+      "tegrastats": {
+        "cpu_seconds": 0.040000000000000036,
+        "cpu_pct_mean": 0.23509589407612866
+      }
+    },
+    "unavailable": {
+      "sysmon": "process was not present in the captured PID tree"
+    }
+  },
+  "windows": [
+    {
+      "t_start": 1796040330.9259849,
+      "t_end": 1796040348.6680899,
+      "samples": 36,
+      "temperature_max_c": {
+        "cpu": 56.5,
+        "soc2": 51.906,
+        "soc0": 52.375,
+        "gpu": 53.75,
+        "tj": 56.5,
+        "soc1": 50.437
+      },
+      "power_mean_mw": {
+        "VDD_GPU_SOC": 20216.63888888889,
+        "VDD_CPU_CV": 3391.027777777778,
+        "VIN_SYS_5V0": 5416.805555555556
+      },
+      "cpu_freq_min_mhz": 2201.0,
+      "ram_used_mb_mean": 7914.055555555556,
+      "drop_ratio": 0.5220588235294118,
+      "latency_ms_p95": 101.36847049975586,
+      "drop_ratio_reason": null,
+      "latency_reason": null,
+      "system_window_reason": null,
+      "cpu_freq_reason": null
+    }
+  ],
+  "unavailable": {
+    "pss": null,
+    "frame_window_metrics": null,
+    "throttle_reference": "locked CPU/GPU clocks were not supplied; frequency reduction cannot be attributed to throttling",
+    "log_timezone": "tegrastats log timestamps have no timezone and are interpreted using host local timezone",
+    "gpu_frequency": "this tegrastats format did not expose GR3D_FREQ clock data",
+    "gpu_utilization": null,
+    "power": null,
+    "temperature": null,
+    "cpu_frequency": null,
+    "cpu_utilization": null,
+    "ram_swap": null,
+    "process_metrics": null,
+    "system_samples": null,
+    "log_source": null
+  },
+  "bad_tegrastats_lines": 0,
+  "runner_summary": {
+    "mode": "realtime",
+    "async_gpu": true,
+    "closed_form_advance": true,
+    "tracker_procs": true,
+    "streams": 4,
+    "wall_s": 17.74,
+    "ticks": 527,
+    "frames_total": 2040,
+    "frames_processed": 975,
+    "frames_dropped": 1065,
+    "drop_ratio": 0.5221,
+    "skip_ratio_of_processed": 0.0,
+    "detect_ratio_of_all": 0.4779,
+    "throughput_fps": 55.0,
+    "demand_fps": 120.0,
+    "det_busy_ratio": 0.7399,
+    "batch_hist": {
+      "1": 14,
+      "2": 11,
+      "3": 9,
+      "4": 228
+    },
+    "ms_per_processed_frame": {
+      "decision": 0.0,
+      "advance": 4.154,
+      "est": 0.0,
+      "det": 13.464,
+      "track": 15.029,
+      "ipc": 0.204,
+      "tick": 0.049
+    },
+    "det_ms_per_batch": {
+      "1": 23.69,
+      "2": 28.7,
+      "3": 40.66,
+      "4": 53.13
+    },
+    "det_infer_ms_per_batch": {
+      "1": 8.49,
+      "2": 14.32,
+      "3": 19.84,
+      "4": 25.97
+    },
+    "per_stream": [
+      {
+        "sid": 0,
+        "offset_s": 0.0,
+        "processed": 245,
+        "dropped": 265,
+        "skipped": 0,
+        "latency_ms_mean": 83.9,
+        "latency_ms_p95": 100.2,
+        "latency_ms_p99": 103.7,
+        "latency_ms_max": 131.5
+      },
+      {
+        "sid": 1,
+        "offset_s": 0.25,
+        "processed": 244,
+        "dropped": 266,
+        "skipped": 0,
+        "latency_ms_mean": 84.7,
+        "latency_ms_p95": 101.0,
+        "latency_ms_p99": 103.4,
+        "latency_ms_max": 106.8
+      },
+      {
+        "sid": 2,
+        "offset_s": 0.5,
+        "processed": 242,
+        "dropped": 268,
+        "skipped": 0,
+        "latency_ms_mean": 85.3,
+        "latency_ms_p95": 101.4,
+        "latency_ms_p99": 102.6,
+        "latency_ms_max": 103.8
+      },
+      {
+        "sid": 3,
+        "offset_s": 0.75,
+        "processed": 244,
+        "dropped": 266,
+        "skipped": 0,
+        "latency_ms_mean": 84.1,
+        "latency_ms_p95": 102.2,
+        "latency_ms_p99": 106.0,
+        "latency_ms_max": 106.3
+      }
+    ],
+    "latency_ms_mean": 84.5,
+    "latency_ms_p95": 101.4,
+    "latency_ms_p99": 103.9,
+    "latency_ms_max": 131.5,
+    "frame_events_file": "frame_events.jsonl",
+    "frame_events_count": 2040,
+    "t_start_wall": 1796040330.9259849,
+    "t_end_wall": 1796040348.6680899,
+    "decode_ms_per_frame": 5.62,
+    "tracker_process_startup_s": 0.5698718450003071,
+    "tracker_worker_pids": [
+      5297,
+      5298,
+      5299,
+      5300
+    ],
+    "tracker_worker_exitcodes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "orphan_tracker_processes_after_close": 0
+  },
+  "config": {
+    "exp": "RT_B1__proc1__r3",
+    "seq": "VNTraffic",
+    "streams": 4,
+    "offsets_s": [
+      0.0,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "mode": "realtime",
+    "fps": 30.0,
+    "frames_per_stream": 510,
+    "source_frames_count": 510,
+    "requested_duration_s": null,
+    "policy": {
+      "name": "none",
+      "k": 4,
+      "sim_thresh": 0.75,
+      "afd": true,
+      "drops_count": false
+    },
+    "tracker": {
+      "det_thresh": 0.3,
+      "max_age": 30,
+      "min_hits": 3,
+      "iou_threshold": 0.3,
+      "delta_t": 3,
+      "asso_func": "iou",
+      "inertia": 0.2,
+      "use_byte": false,
+      "skip_mode": "V1",
+      "skip_oru": true,
+      "vectorized": false
+    },
+    "fp16": true,
+    "async_gpu": true,
+    "closed_form_advance": true,
+    "cuda_graph": true,
+    "switch_interval_s": 0.0005,
+    "device": "Orin",
+    "decode_ms_per_frame_measured_separately": 5.62,
+    "paths": {
+      "code_root": "/home/orin/emo/EmoOcSortJetson",
+      "data_root": "/home/orin/emo/Vehicle_Tracking_MOT",
+      "weights": "/home/orin/emo/engines",
+      "yolov5_dir": "/home/orin/emo/yolov5",
+      "trackeval_dir": "/home/orin/emo/EmoOcSortJetson/third_party/TrackEval",
+      "output_root": "/home/orin/emo/EmoOcSortJetson/outputs/jetson_full"
+    },
+    "tracker_procs": true,
+    "pin_trackers": false,
+    "use_cache": false,
+    "dets_cache_tag": "yolov5x_384x640_fp16_conf0.1_iou0.45_agn_c2-3-5-7",
+    "nvpmodel_status": {
+      "returncode": 0,
+      "stdout": "NV Power Mode: MAXN\n0",
+      "stderr": ""
+    },
+    "jetson_clocks_status": {
+      "returncode": 1,
+      "stdout": "SOC family:tegra234  Machine:NVIDIA Jetson AGX Orin Developer Kit\nError: Run this script(/usr/bin/jetson_clocks) as a root user",
+      "stderr": ""
+    },
+    "temperature_initial_raw": "11-30-2026 19:05:30 RAM 7747/30697MB (lfb 2x4MB) SWAP 0/15349MB (cached 0MB) CPU [1%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,72%@2201,0%@2201] GR3D_FREQ 99% cpu@53.625C soc2@50.5C soc0@51.031C gpu@53C tj@53.625C soc1@48.812C VDD_GPU_SOC 17985mW/9863mW VDD_CPU_CV 2398mW/3038mW VIN_SYS_5V0 5316mW/4378mW",
+    "sysmon": {
+      "enabled": true,
+      "interval_s": 0.5,
+      "source": "log",
+      "log_path": "/home/orin/emo/EmoOcSortJetson/outputs/jetson_full/tegrastats_20261130_183444.log",
+      "tegrastats_pid": "3535"
+    },
+    "started": "2026-11-30 19:05:30"
+  },
+  "capture": {
+    "source": "log",
+    "log_path": "/home/orin/emo/EmoOcSortJetson/outputs/jetson_full/tegrastats_20261130_183444.log",
+    "source_unavailable_reason": null,
+    "tegrastats_pid": 3535,
+    "bad_tegrastats_lines": 0,
+    "capture_t_start": 1796040330.9146366,
+    "capture_t_end": 1796040348.9304967
+  }
+}
