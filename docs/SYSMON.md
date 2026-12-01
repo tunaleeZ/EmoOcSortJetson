@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 3080)
+Total output lines: 145
+
 # Theo dõi hệ thống theo từng thí nghiệm
 
 Tài liệu này hướng dẫn đo tải CPU/GPU, RAM, process tracker, công suất, nhiệt độ và clock cho từng lần chạy. Bộ lấy mẫu chạy trong process Python riêng; mặc định sysmon tắt để không thêm việc lấy mẫu vào lần chạy thông thường.
@@ -17,9 +20,10 @@ Kết quả xuất hiện dưới `outputs/<phase>/<exp>/` (hoặc `EMO_OUTPUT_R
 
 - `config.json`: cấu hình runner, trạng thái `nvpmodel`, trạng thái `jetson_clocks`, dòng tegrastats gần nhất trước lần chạy và lựa chọn sysmon.
 - `summary.json`: số liệu runner, `t_start_wall`/`t_end_wall`, latency mean/p95/p99/max theo luồng và toàn bộ luồng; khi sysmon bật có đường dẫn và số lượng sự kiện frame.
+- `summary.json` cũng ghi `det_pre_ms_per_batch`, `det_infer_ms_per_batch`, `det_post_ms_per_batch` để tách preprocessing, forward inference và NMS/rescale theo cỡ batch.
 - `frame_events.jsonl`: chỉ tạo khi sysmon bật ở chế độ realtime; mỗi dòng ghi frame được xử lý hoặc rơi cùng thời điểm đến và độ trễ. Dữ liệu này dùng để tính drop ratio và p95 latency theo cửa sổ dài.
 - `sysmon.csv`: chuỗi mẫu hệ thống. JSON trong các cột `tegra_json`, `cpu_cores_json`, `processes_json`, `threads_json` được giữ nguyên theo từng mẫu.
-- `sysmon.json`: tổng hợp hệ thống trong đúng khoảng `[t_start_wall, t_end_wall]`; `cpu.threads` báo CPU trung bình theo TID, còn `mem.processes` báo CPU/RSS/PSS theo process.
+- `sysmon.json`: tổng hợp hệ thống trong đúng khoảng `[t_start_wall, t_end_wall]`; `cpu.threads` báo CPU trung bình theo TID, còn `mem.processes` báo CPU/RSS/PSS theo process. Từ commit sửa lỗi scale trở đi, CPU thread được tính theo phần trăm trên một core; artifact cũ trước sửa lỗi thấp hơn thực tế 100 lần và không dùng để đối chiếu thread.
 - `sysmon_capture_status.json`: nguồn tegrastats, khoảng lấy mẫu và lỗi nguồn nếu có.
 - `sysmon.stderr.log`: lỗi khởi chạy bộ lấy mẫu nếu có.
 
@@ -31,55 +35,7 @@ Khi biến môi trường `EMO_TEGRASTATS_LOG` trỏ tới file đang được g
 
 Timestamp trong file log tegrastats là giờ cục bộ, độ phân giải một giây và không kèm múi giờ. Khi chuyển sang epoch, chương trình dùng múi giờ cục bộ của máy đang phân tích log; timestamp được xem là đại diện cho khoảng một giây đó và kẹp vào biên cửa sổ đo. Sai số căn thời gian tối đa xấp xỉ một giây. Hãy giữ timezone của Jetson ổn định trong cả phiên đo và xử lý log trên Jetson để tránh lệch giờ.
 
-`jetson_run.sh` không chạy tegrastats lần thứ hai cho mỗi thí nghiệm. Việc hai process tegrastats cùng chạy trên Jetson chưa được xác nhận; không dùng nguồn `live` song song với logger toàn cục trước khi kiểm tra trên đúng phiên bản JetPack. Kiểm tra bằng cách đọc `tegrastats --help`, chạy hai logger với file riêng trong một phiên ngắn, xác nhận cả hai còn hoạt động và ghi dữ liệu, rồi so sánh với phiên chỉ có một logger. Không có Jetson trong môi trường phát triển này nên kiểm tra đó còn phải thực hiện trên thiết bị.
-
-## Chạy nhiều cấu hình xen kẽ
-
-`tools/run_phase4.py` hỗ trợ lặp và so sánh process tracker. `--tracker_procs both` chạy process 0 rồi process 1 cho mỗi cấu hình, và `--repeat 3` lặp đôi đó ba lần theo thứ tự `0, 1, 0, 1, 0, 1`. Tên thí nghiệm nhận hậu tố `__proc0`/`__proc1` và `__r1`…:
-
-```bash
-python tools/run_phase4.py ksweep --phase tracker_ab \
-  --tracker_procs both --repeat 3 --sysmon 1 --long_window_s 60
-```
-
-Để chạy ma trận bốn luồng, kiểm tra năm luồng và các lượt ổn định 10 phút k=2/3 trong một phase mới:
-
-```bash
-bash tools/jetson_tracker_process_rerun.sh
-```
-
-Script đặt MAXN và khóa clock, tạo phase timestamp mới, giới hạn BLAS/OMP một thread, lấy CPU từng thread/process và tổng hợp mean ± độ lệch chuẩn mẫu bằng `tools/summarize_tracker_process.py`. Mặc định chạy ba lần; có thể đặt `REPEAT`, `LONG_DURATION_S`, `PHASE`, `PY` và `EMO_OUTPUT_ROOT` qua môi trường.
-
-Có thể chỉ chạy một chế độ với `--tracker_procs 0` hoặc `1`. Các cấu hình `ncc` và `async_gpu=0` bị bỏ qua ở phía process 1 vì chưa được hỗ trợ. Mỗi lần lặp phải có tên mới; `run_phase4.py` bỏ qua thư mục đã có `metrics.json` trừ khi truyền `--force`.
-
-Để chạy toàn bộ quy trình Jetson với lựa chọn tương tự:
-
-```bash
-SYSMON=1 REPEAT=3 TRACKER_PROCS=both LONG_WINDOW_S=60 \
-  bash tools/jetson_run.sh
-```
-
-Giá trị mặc định giữ quy trình cũ: `SYSMON=0`, `REPEAT=1`, `TRACKER_PROCS=none`, cửa sổ dài 60 giây. Có thể chỉnh chu kỳ lấy mẫu bằng `SYSMON_INTERVAL=0.5`. Script vẫn ghi một log tegrastats toàn cục cho cả phiên.
-
-### Một lệnh chạy toàn bộ đánh giá Orin
-
-README có lệnh cũ `bash tools/jetson_run.sh` để chạy kiểm tra môi trường, build engine, đo đơn luồng và ma trận Phase 4. Lệnh đó giữ mặc định cũ. Để chạy cả đánh giá tách tracker và giám sát phần cứng theo yêu cầu của nhánh này, dùng:
-
-```bash
-OUTPUT_DIR=${EMO_OUTPUT_ROOT:-$PWD/outputs/jetson_full}
-mkdir -p "$OUTPUT_DIR"
-set -o pipefail
-bash tools/jetson_orin_evaluation_suite.sh 2>&1 | tee "$OUTPUT_DIR/run.log"
-```
-
-`2>&1` gộp stderr vào stdout trước khi pipe; `tee` ghi mọi dòng hiển thị từ lệnh vào `run.log` và vẫn hiện trên terminal. Tạo thư mục trước vì `tee` mở file trước khi script bắt đầu. `tee` ghi đè file log cùng tên; dùng `tee -a` nếu muốn nối thêm. Thư mục log riêng tránh ghi đè `run.log` đang có ở gốc repo.
-
-Script đặt `EMO_OUTPUT_ROOT=outputs/jetson_full`, bật sysmon, chạy ma trận TensorRT/PyTorch với `tracker_procs=0/1` xen kẽ ba lần, chạy B3 k=3 offline 900 frame với sysmon tắt/bật xen kẽ ba lần để đo overhead, rồi chạy B3 k=3 realtime 30 phút với tracker process và cửa sổ hệ thống 60 giây. Bài offline overhead dùng cùng tracker process 1 ở cả hai nhánh để cô lập chi phí sysmon. Lượt 30 phút lặp frame đã giải mã theo FPS nguồn và bỏ TrackEval; các lượt ma trận đầy đủ vẫn tạo metrics TrackEval. Log console và artifacts thí nghiệm là hai đầu ra bổ sung: `run.log` chứa stdout/stderr hiển thị, còn `outputs/jetson_full/` chứa JSON/CSV, prediction, metrics và tegrastats.
-
-Kết quả chính:
-
-- `full_run_summary.md`: chỉ mục các bảng và log tegrastats.
-- `jetson_trt/` và `jetson_pt/`: ma trận A/B, `summary.md`/`summary.csv`, `sysmon_summary.md`/`sysmon_summary.csv`, và `tracker_proc_compare.md` đối chiếu riêng B3 k=3.
+`jetson_run.sh` không chạy tegrastats lần thứ hai c…1080 tokens truncated… k=3.
 - `jetson_full_overhead/`: các lần lặp bật/tắt sysmon và `sysmon_compare.md` đối chiếu throughput cùng tải hệ thống.
 - `jetson_full_long/ORIN_B3_k3_tracker1_1800s/`: dữ liệu cửa sổ dài, summary runner và chuỗi CSV.
 

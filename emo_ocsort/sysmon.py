@@ -144,7 +144,7 @@ def _thread_table(processes, previous, previous_wall, wall):
                 tid = int(task.name)
                 key = (process['pid'], tid)
                 prior = previous.get(key)
-                pct = ((seconds - prior) / max(wall - previous_wall, 1e-6)
+                pct = ((seconds - prior) / max(wall - previous_wall, 1e-6) * 100
                        if prior is not None and previous_wall is not None else None)
                 result.append({'pid': process['pid'], 'tid': tid, 'label': process['label'],
                                'name': (task / 'comm').read_text().strip(),

@@ -161,6 +161,13 @@ def run_experiment(a, tracker_pool=None):
             initial_tegra = Path(log_path).read_text(encoding="utf-8", errors="replace").splitlines()[-1]
         except (OSError, IndexError):
             pass
+    clock_status_file = os.environ.get("EMO_JETSON_CLOCKS_STATUS_FILE")
+    if clock_status_file and Path(clock_status_file).is_file():
+        jetson_clocks_status = {"source": "sudo jetson_clocks --show file",
+                                "path": clock_status_file,
+                                "stdout": Path(clock_status_file).read_text(encoding="utf-8", errors="replace").strip()}
+    else:
+        jetson_clocks_status = _command_state(["jetson_clocks", "--show"])
     config = {"exp": a.exp, "seq": a.seq, "streams": a.streams, "offsets_s": a.offsets[:a.streams], "mode": a.mode,
               "fps": fps, "frames_per_stream": len(frames), "source_frames_count": source_frames_count,
               "requested_duration_s": a.duration_s, "policy": pol_cfg, "tracker": trk_cfg, "fp16": fp16,
@@ -171,7 +178,11 @@ def run_experiment(a, tracker_pool=None):
               "tracker_procs": bool(a.tracker_procs), "pin_trackers": bool(a.pin_trackers),
               "use_cache": bool(a.use_cache), "dets_cache_tag": tag,
               "nvpmodel_status": _command_state(["nvpmodel", "-q"]),
-              "jetson_clocks_status": _command_state(["jetson_clocks", "--show"]),
+              "jetson_clocks_status": jetson_clocks_status,
+              "git_commit": _command_state(["git", "rev-parse", "HEAD"]),
+              "git_status_porcelain": _command_state(["git", "status", "--porcelain"]),
+              "detector_warmup": {"batch_sizes": list(range(1, a.streams + 1)), "iterations_per_batch": 3,
+                                   "excluded_from_run_timer": True},
               "temperature_initial_raw": initial_tegra,
               "sysmon": {"enabled": bool(a.sysmon), "interval_s": a.sysmon_interval,
                         "source": "log" if a.sysmon and log_path and Path(log_path).is_file() else
@@ -253,6 +264,7 @@ def run_experiment(a, tracker_pool=None):
           f"throughput {summ['throughput_fps']} FPS (demand {summ['demand_fps']}) | batches {summ['batch_hist']}")
     print(f"[{a.exp}] ms per processed frame: {summ['ms_per_processed_frame']}")
     print(f"[{a.exp}] det ms per batch: {summ['det_ms_per_batch']} (forward {summ['det_infer_ms_per_batch']})")
+    print(f"[{a.exp}] detector pre/post ms per batch: {summ['det_pre_ms_per_batch']} / {summ['det_post_ms_per_batch']}")
     for s in summ["per_stream"]:
         print(f"[{a.exp}]   stream {s}")
     for s in runner.streams:

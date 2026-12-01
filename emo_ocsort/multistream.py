@@ -103,7 +103,8 @@ class MultiStreamRunner:
         """items: list of (stream, idx, n_dropped_before). Returns the tick record."""
         t0 = time.perf_counter()
         rec = {"n_streams": len(items), "dropped": 0, "decision_ms": 0.0, "advance_ms": 0.0,
-               "est_ms": 0.0, "det_ms": 0.0, "det_infer_ms": 0.0, "track_ms": 0.0,
+               "est_ms": 0.0, "det_ms": 0.0, "det_pre_ms": 0.0, "det_infer_ms": 0.0,
+               "det_post_ms": 0.0, "track_ms": 0.0,
                "ipc_ms": 0.0, "batch": 0}
         to_detect, to_skip = [], []
         for s, idx, gap in items:
@@ -130,7 +131,9 @@ class MultiStreamRunner:
             td = time.perf_counter()
             dets = self.detector([s.frames[idx] for s, idx, _ in to_detect])
             rec["det_ms"] = 1e3 * (time.perf_counter() - td)
-            rec["det_infer_ms"] = self.detector.last_timing["infer_ms"]
+            rec["det_pre_ms"] = self.detector.last_timing.get("pre_ms", 0.0)
+            rec["det_infer_ms"] = self.detector.last_timing.get("infer_ms", 0.0)
+            rec["det_post_ms"] = self.detector.last_timing.get("post_ms", 0.0)
             rec["batch"] = len(to_detect)
             for (s, idx, info), d in zip(to_detect, dets):
                 tt = time.perf_counter()
@@ -186,15 +189,18 @@ class MultiStreamRunner:
         def det_job(frames):
             t = time.perf_counter()
             d = self.detector(frames)
-            return d, 1e3 * (time.perf_counter() - t), self.detector.last_timing["infer_ms"]
+            return d, 1e3 * (time.perf_counter() - t), dict(self.detector.last_timing)
 
         while True:
             worked = False
             # 1. finished detection batch -> tracker updates (CPU)
             if inflight is not None and inflight[0].done():
-                dets, det_ms, infer_ms = inflight[0].result()
+                dets, det_ms, det_timing = inflight[0].result()
                 rec = {"n_streams": len(inflight[1]), "dropped": 0, "decision_ms": 0.0, "advance_ms": 0.0,
-                       "est_ms": 0.0, "det_ms": det_ms, "det_infer_ms": infer_ms, "track_ms": 0.0,
+                       "est_ms": 0.0, "det_ms": det_ms,
+                       "det_pre_ms": det_timing.get("pre_ms", 0.0),
+                       "det_infer_ms": det_timing.get("infer_ms", 0.0),
+                       "det_post_ms": det_timing.get("post_ms", 0.0), "track_ms": 0.0,
                        "ipc_ms": 0.0, "batch": len(inflight[1])}
                 t0 = time.perf_counter()
                 for (s, idx, info), d in zip(inflight[1], dets):
@@ -209,7 +215,8 @@ class MultiStreamRunner:
             # 2. free streams with a new frame -> decision; skipped frames are finished right away
             t = now()
             rec = {"n_streams": 0, "dropped": 0, "decision_ms": 0.0, "advance_ms": 0.0, "est_ms": 0.0,
-                   "det_ms": 0.0, "det_infer_ms": 0.0, "track_ms": 0.0, "ipc_ms": 0.0, "batch": 0}
+                   "det_ms": 0.0, "det_pre_ms": 0.0, "det_infer_ms": 0.0,
+                   "det_post_ms": 0.0, "track_ms": 0.0, "ipc_ms": 0.0, "batch": 0}
             t0 = time.perf_counter()
             for s in self.streams:
                 if s.sid in busy:
@@ -281,7 +288,7 @@ class MultiStreamRunner:
         def det_job(frames):
             started = time.perf_counter()
             dets = self.detector(frames)
-            return dets, 1e3 * (time.perf_counter() - started), self.detector.last_timing["infer_ms"]
+            return dets, 1e3 * (time.perf_counter() - started), dict(self.detector.last_timing)
 
         def signal_done(_future):
             try:
@@ -297,10 +304,13 @@ class MultiStreamRunner:
                 # advance command remains ahead of update in that stream's pipe.
                 if inflight is not None and inflight[0].done():
                     future, states = inflight
-                    dets, det_ms, infer_ms = future.result()
+                    dets, det_ms, det_timing = future.result()
                     det_rec = {"n_streams": len(states), "dropped": 0, "decision_ms": 0.0,
                                "advance_ms": 0.0, "est_ms": 0.0, "det_ms": det_ms,
-                               "det_infer_ms": infer_ms, "track_ms": 0.0, "ipc_ms": 0.0,
+                               "det_pre_ms": det_timing.get("pre_ms", 0.0),
+                               "det_infer_ms": det_timing.get("infer_ms", 0.0),
+                               "det_post_ms": det_timing.get("post_ms", 0.0),
+                               "track_ms": 0.0, "ipc_ms": 0.0,
                                "batch": len(states), "tick_ms": 0.0}
                     self.ticks.append(det_rec)
                     for state, det in zip(states, dets):
@@ -336,7 +346,8 @@ class MultiStreamRunner:
                 # blocks only that stream; other streams can continue and form a new batch.
                 t = now()
                 rec = {"n_streams": 0, "dropped": 0, "decision_ms": 0.0, "advance_ms": 0.0,
-                       "est_ms": 0.0, "det_ms": 0.0, "det_infer_ms": 0.0, "track_ms": 0.0,
+                       "est_ms": 0.0, "det_ms": 0.0, "det_pre_ms": 0.0,
+                       "det_infer_ms": 0.0, "det_post_ms": 0.0, "track_ms": 0.0,
                        "ipc_ms": 0.0, "batch": 0}
                 t0 = time.perf_counter()
                 detect_states = []
@@ -470,6 +481,12 @@ class MultiStreamRunner:
                                  for b in sorted(set(batches)) if b > 0},
             "det_infer_ms_per_batch": {str(b): round(float(np.mean([r["det_infer_ms"] for r in T if r["batch"] == b])), 2)
                                        for b in sorted(set(batches)) if b > 0},
+            "det_pre_ms_per_batch": {str(b): round(float(np.mean([r.get("det_pre_ms", 0.0) for r in T
+                                                                     if r["batch"] == b])), 2)
+                                     for b in sorted(set(batches)) if b > 0},
+            "det_post_ms_per_batch": {str(b): round(float(np.mean([r.get("det_post_ms", 0.0) for r in T
+                                                                      if r["batch"] == b])), 2)
+                                      for b in sorted(set(batches)) if b > 0},
             "per_stream": [],
         }
         all_latency = []

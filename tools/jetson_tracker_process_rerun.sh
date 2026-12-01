@@ -21,6 +21,12 @@ sudo nvpmodel -m 0
 sudo jetson_clocks
 sudo nvpmodel -q
 
+CLOCK_STATUS_FILE="$EMO_OUTPUT_ROOT/$PHASE/jetson_clocks_status.txt"
+mkdir -p "$(dirname -- "$CLOCK_STATUS_FILE")"
+sudo jetson_clocks --show >"$CLOCK_STATUS_FILE" 2>&1
+cat "$CLOCK_STATUS_FILE"
+export EMO_JETSON_CLOCKS_STATUS_FILE=$CLOCK_STATUS_FILE
+
 echo "Results phase: $PHASE"
 echo "Jetson Orin AGX MAXN A/B matrix; see docs/JETSON.md for the required TensorRT setup."
 
@@ -31,7 +37,12 @@ echo "Jetson Orin AGX MAXN A/B matrix; see docs/JETSON.md for the required Tenso
 # Five streams tests the 150 FPS demand boundary for B3 k=2 and k=3.
 for repeat in $(seq 1 "$REPEAT"); do
   for k in 2 3; do
-    for mode in 0 1; do
+    if (( repeat % 2 == 1 )); then
+      modes=(0 1)
+    else
+      modes=(1 0)
+    fi
+    for mode in "${modes[@]}"; do
       exp="RT5_B3_k${k}__proc${mode}__r${repeat}"
       "$PY" "$SCRIPT_DIR/run_multi.py" --phase "$PHASE" --exp "$exp" --mode realtime \
         --streams 5 --offsets 0 0.2 0.4 0.6 0.8 --policy periodic_est --k "$k" \
@@ -39,6 +50,10 @@ for repeat in $(seq 1 "$REPEAT"); do
     done
   done
 done
+
+# Independent-content check: pair proc0/proc1 on AICC22-Custom at the same decision point.
+"$PY" "$SCRIPT_DIR/run_phase4.py" ab_b3k3 --phase "$PHASE" --seq AICC22-Custom \
+  --repeat "$REPEAT" --tracker_procs both --sysmon 1 --sysmon_interval 0.5
 
 # Ten-minute stability A/B at the decision points from the run-1 report.
 for k in 2 3; do
