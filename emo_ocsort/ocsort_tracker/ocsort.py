@@ -25,15 +25,13 @@ def convert_bbox_to_z(bbox):
       [x,y,s,r] where x,y is the centre of the box and s is the scale/area and r is
       the aspect ratio
     """
-    # EMO: fill the output directly to avoid building an intermediate list.
     w = bbox[2] - bbox[0]
     h = bbox[3] - bbox[1]
-    z = np.empty((4, 1), dtype=np.result_type(bbox, np.float64))
-    z[0, 0] = bbox[0] + w / 2.
-    z[1, 0] = bbox[1] + h / 2.
-    z[2, 0] = w * h
-    z[3, 0] = w / float(h + 1e-6)
-    return z
+    x = bbox[0] + w/2.
+    y = bbox[1] + h/2.
+    s = w * h  # scale is just area
+    r = w / float(h+1e-6)
+    return np.array([x, y, s, r]).reshape((4, 1))
 
 
 def convert_x_to_bbox(x, score=None):
@@ -41,17 +39,12 @@ def convert_x_to_bbox(x, score=None):
     Takes a bounding box in the centre form [x,y,s,r] and returns it in the form
       [x1,y1,x2,y2] where x1,y1 is the top left and x2,y2 is the bottom right
     """
-    # EMO: avoid the list -> ndarray -> reshape chain used on every prediction.
-    width = np.sqrt(x[2] * x[3])
-    height = x[2] / width
-    result = np.empty((1, 4 if score is None else 5), dtype=np.result_type(x, score if score is not None else np.float64))
-    result[0, 0] = x[0] - width / 2.
-    result[0, 1] = x[1] - height / 2.
-    result[0, 2] = x[0] + width / 2.
-    result[0, 3] = x[1] + height / 2.
-    if score is not None:
-        result[0, 4] = score
-    return result
+    w = np.sqrt(x[2] * x[3])
+    h = x[2] / w
+    if score is None:
+      return np.array([x[0]-w/2., x[1]-h/2., x[0]+w/2., x[1]+h/2.]).reshape((1, 4))
+    else:
+      return np.array([x[0]-w/2., x[1]-h/2., x[0]+w/2., x[1]+h/2., score]).reshape((1, 5))
 
 
 def speed_direction(bbox1, bbox2):
@@ -433,13 +426,18 @@ class OCSort(object):
         ret = []
         if self.vectorized:
             predicted = self._predict_all_vectorized()
+            for t, trk in enumerate(trks):
+                pos = predicted[t]
+                trk[:] = [pos[0], pos[1], pos[2], pos[3], 0]
+                if np.any(np.isnan(pos)):
+                    to_del.append(t)
         else:
-            predicted = None
-        for t, trk in enumerate(trks):
-            pos = (predicted[t] if predicted is not None else self.trackers[t].predict()[0])
-            trk[:] = [pos[0], pos[1], pos[2], pos[3], 0]
-            if np.any(np.isnan(pos)):
-                to_del.append(t)
+            # Keep the original OC-SORT hot loop intact for the default path.
+            for t, trk in enumerate(trks):
+                pos = self.trackers[t].predict()[0]
+                trk[:] = [pos[0], pos[1], pos[2], pos[3], 0]
+                if np.any(np.isnan(pos)):
+                    to_del.append(t)
         trks = np.ma.compress_rows(np.ma.masked_invalid(trks))
         for t in reversed(to_del):
             self.trackers.pop(t)
@@ -512,7 +510,10 @@ class OCSort(object):
 
         # create and initialise new trackers for unmatched detections
         for i in unmatched_dets:
-            trk = KalmanBoxTracker(dets[i, :], delta_t=self.delta_t, fast_kalman=self.vectorized)
+            if self.vectorized:
+                trk = KalmanBoxTracker(dets[i, :], delta_t=self.delta_t, fast_kalman=True)
+            else:
+                trk = KalmanBoxTracker(dets[i, :], delta_t=self.delta_t)
             self.trackers.append(trk)
         i = len(self.trackers)
         for trk in reversed(self.trackers):

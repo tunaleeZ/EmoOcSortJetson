@@ -10,6 +10,8 @@ Offline đạt 262 FPS với `det_busy_ratio` 0,97 và detect 3,705 ms/frame, g�
 
 Số CPU theo process trong sysmon mới vẫn có thể dùng: realtime ghi nhận tổng khoảng 1,2 core, process main khoảng 35%, mỗi tracker worker khoảng 16%, nhân nóng nhất có median 28%. Ở bốn luồng, tải tổng ở mức nhu cầu và số liệu này không chỉ ra giới hạn do GIL. CPU theo thread trong artifact chưa dùng được: `cpu_pct` bị thiếu hệ số 100 nên giá trị hiện ra thấp hơn thực tế 100 lần (ví dụ 0,1–0,3 tương ứng xấp xỉ 10–30%). Đã sửa phép tính cho các lượt sau; cần tạo lại capture để có số thread hợp lệ. Vì vậy Bước 0 — tách tải main và detector theo thread — chưa được xác nhận bởi lượt vừa chạy.
 
+Sau A/B ngày 01/12, đã khôi phục các phép chuyển bbox và hot loop `predict()` của OC-SORT mặc định theo repo cũ. Nhánh Kalman vector hóa vẫn opt-in; `tracker_procs=0` giữ nguyên scheduler async cũ. Thay đổi này nhằm loại các khác biệt mặc định chưa được benchmark, chưa có số Orin sau sửa; phải chạy lại A/B trên commit mới trước khi dùng kết quả proc0 cũ để so sánh.
+
 ## Căn cứ từ lần chạy ngày 20/11/2026
 
 Các số dưới đây được chép từ báo cáo “Nhận xét kết quả chạy trên Jetson Orin AGX — lần 1”, chạy một lần/cấu hình trên Jetson Orin AGX MAXN + `jetson_clocks`, TensorRT FP16, bốn bản sao VNTraffic 1080p 30 FPS. Đây là đường cơ sở có giá trị tham khảo, không phải đo kiểm độ tin cậy thống kê.
