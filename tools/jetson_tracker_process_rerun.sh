@@ -11,6 +11,9 @@ PHASE=${PHASE:-tracker_process_rerun_$(date +%Y%m%d_%H%M%S)}
 REPEAT=${REPEAT:-3}
 LONG_DURATION_S=${LONG_DURATION_S:-600}
 PY=${PY:-python3}
+EMO_BASE=${EMO_BASE:-$HOME/emo}
+export EMO_BASE
+export EMO_WEIGHTS=${EMO_WEIGHTS:-$EMO_BASE/engines}
 export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}
 
