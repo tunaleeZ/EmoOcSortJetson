@@ -2,7 +2,18 @@
 
 ## Kết luận
 
-**NO-GO cho bật tracker process mặc định ở bản triển khai hiện tại; GO cho một lượt đo A/B sạch trên Orin.** Báo cáo lần 1 chỉ có một lần chạy mỗi cấu hình và chưa đo được thread CPU. Các lượt rerun trong commit `53e1e30` không được dùng làm baseline chấp nhận: với cùng nhãn cấu hình TRT B3 k=3 realtime, proc0 rơi khoảng 29–42% frame (66–81 FPS, p95 118–167 ms), khác xa run1 proc0 (0,6% drop, 114,5 FPS, p95 53 ms). Tắt sysmon vẫn cho kết quả proc0 xấu, nên riêng overhead sysmon không giải thích được chênh lệch. Artifact cho thấy tham số detector/policy và chế độ chạy trùng nhau; proc0 rerun ghi `vectorized=false`, còn run1 không lưu Git SHA để đối chiếu chính xác. Rerun đều ghi `jetson_clocks --show` thất bại với lỗi cần root, nên việc khóa xung không được xác nhận trong artifact. Mix batch cũng khác mạnh: run1 có 494 batch-1 và 7 batch-2; proc0 rerun có 68–120 batch-1, 115–143 batch-2 và đôi lúc batch-3. Detect end-to-end batch-1 mất khoảng 17–19 ms, batch-2 29–33 ms, batch-3 khoảng 42 ms. Vì vậy p95 118–167 ms không thể so trực tiếp với 53 ms nếu lịch gom batch khác; batch lớn hơn và cổng chờ có thể góp phần vào drop/FPS thấp. Đây chưa phải nguyên nhân đầy đủ đã chứng minh. Lịch sử Git của các revision lưu được không cho thấy diff `ocsort.py` giữa `d73f151` và `53e1e30`; cần SHA của checkout thực tế run1 để kiểm tra giả thuyết thay đổi +161 dòng. Giữ các lượt này làm dấu hiệu chẩn đoán, không gộp vào baseline. Chưa có A/B proc0/proc1 ghép cặp trên cùng commit và điều kiện.
+**Chưa bật tracker process mặc định; giữ đường OC-SORT mặc định đã khôi phục và tiếp tục đánh giá proc1 khi cần tải cao hơn.** A/B realtime B3 k=3 ngày 01/12/2026 chạy ba lần proc0/proc1 trên commit `6083be3`, cùng MAXN và clocks khóa (CPU 2201 MHz, GPU 1300 MHz):
+
+| Chế độ | Drop trung bình | Throughput trung bình | HOTA trung bình | Batch detect |
+|---|---:|---:|---:|---|
+| proc0 | 0,53% | 114,5 FPS | 68,36 | 492–495 batch-1, 7–8 batch-2 |
+| proc1 | 0,1% | 115,0 FPS | 69,39 | 511 batch-1 mỗi lượt |
+
+Sau khi khôi phục phép đổi bbox và hot loop `predict()` cũ, proc0 tăng từ 73–83 FPS và 28–37% drop ở lượt trước lên 114,3–114,6 FPS và 0,4–0,7% drop. Thời gian proc0 track/estimation trở lại khoảng 2,46/2,17 ms mỗi frame, gần run1 (2,50/2,18 ms). Histogram batch cũng gần run1 (494 batch-1, 7 batch-2). Vì clocks được xác nhận khóa ở cả A/B mới, kết quả trước đó thấp không do lỗi quyền của `--show`; bằng chứng trước/sau cho thấy thay đổi hot path OC-SORT mặc định là nguyên nhân chính đã sửa.
+
+Ở bốn luồng, proc1 chỉ tăng khoảng 0,5 FPS so với proc0; lợi ích thấy rõ hơn ở drop và HOTA, phù hợp với độ phủ frame cao hơn. HOTA ở đây chưa chứng minh tracker association tốt hơn. Các lượt chỉ kéo dài khoảng 17,7 giây và cả bốn stream vẫn là bản sao VNTraffic, nên chưa đủ để bật proc1 mặc định hoặc kết luận nhiệt/độ ổn định dài hạn. Cần tiếp tục bài 5 luồng và AICC22-Custom đã có trong script.
+
+Các rerun lịch sử trong commit `53e1e30` vẫn không dùng làm baseline: proc0 mất 29–42% frame (66–81 FPS, p95 118–167 ms), trong khi run1 đạt 0,6% drop, 114,5 FPS và p95 53 ms. Lượt proc0 lịch sử có nhiều batch-2/3 hơn; tắt sysmon không loại bỏ kết quả xấu. Artifact cũ không lưu Git SHA của run1 và lần kiểm tra clocks bằng tiến trình không root báo lỗi, nên không thể hồi tố xác nhận toàn bộ điều kiện của hai lượt đó. Dùng chúng làm dấu hiệu chẩn đoán, không gộp vào baseline.
 
 Một lượt proc1 mới ngày 01/12/2026 đã hoàn tất cho B3 k=3 với bốn bản sao VNTraffic, TensorRT FP16 và MAXN. Đây là một lượt ngắn cho mỗi chế độ, không phải A/B có kiểm soát: realtime 2038/2040 frame, 0,1% drop, 115 FPS, p95 29,9 ms, HOTA 69,386; offline 2040/2040 frame, 262 FPS, HOTA 69,865. IPC khoảng 0,08 ms/frame và worker thoát sạch. Hai frame mất ở realtime là frame 2–3 của stream 0 lúc khoảng 0,12 s; frame đầu có latency 121,8 ms và sau đó không còn drop. HOTA 69,386 bằng trung bình của stream 0 (67,904) và ba bản sao giống nhau (mỗi stream 69,880), nên mức tăng so với lần chạy cũ phản ánh frame coverage ở khởi động, không chứng minh tracker tốt hơn. Các phép đo so sánh nên warm up detector trước khi bắt đầu đồng hồ và báo riêng latency/drop khởi động.
 
@@ -10,7 +21,7 @@ Offline đạt 262 FPS với `det_busy_ratio` 0,97 và detect 3,705 ms/frame, g�
 
 Số CPU theo process trong sysmon mới vẫn có thể dùng: realtime ghi nhận tổng khoảng 1,2 core, process main khoảng 35%, mỗi tracker worker khoảng 16%, nhân nóng nhất có median 28%. Ở bốn luồng, tải tổng ở mức nhu cầu và số liệu này không chỉ ra giới hạn do GIL. CPU theo thread trong artifact chưa dùng được: `cpu_pct` bị thiếu hệ số 100 nên giá trị hiện ra thấp hơn thực tế 100 lần (ví dụ 0,1–0,3 tương ứng xấp xỉ 10–30%). Đã sửa phép tính cho các lượt sau; cần tạo lại capture để có số thread hợp lệ. Vì vậy Bước 0 — tách tải main và detector theo thread — chưa được xác nhận bởi lượt vừa chạy.
 
-Sau A/B ngày 01/12, đã khôi phục các phép chuyển bbox và hot loop `predict()` của OC-SORT mặc định theo repo cũ. Nhánh Kalman vector hóa vẫn opt-in; `tracker_procs=0` giữ nguyên scheduler async cũ. Thay đổi này nhằm loại các khác biệt mặc định chưa được benchmark, chưa có số Orin sau sửa; phải chạy lại A/B trên commit mới trước khi dùng kết quả proc0 cũ để so sánh.
+Sau A/B ngày 01/12, đã khôi phục các phép chuyển bbox và hot loop `predict()` của OC-SORT mặc định theo repo cũ. Nhánh Kalman vector hóa vẫn opt-in; `tracker_procs=0` giữ nguyên scheduler async cũ. A/B trên commit `6083be3` xác nhận proc0 trở lại gần baseline lần 1.
 
 ## Căn cứ từ lần chạy ngày 20/11/2026
 
