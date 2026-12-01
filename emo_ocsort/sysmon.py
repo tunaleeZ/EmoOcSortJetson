@@ -126,6 +126,35 @@ def _process_table():
     return table
 
 
+def _thread_table(processes, previous, previous_wall, wall):
+    """Sample Linux thread CPU time so main and detector thread load are distinct."""
+    ticks = os.sysconf('SC_CLK_TCK')
+    result = []
+    for process in processes:
+        task_root = Path('/proc') / str(process['pid']) / 'task'
+        try:
+            tasks = list(task_root.iterdir())
+        except OSError:
+            continue
+        for task in tasks:
+            try:
+                stat = (task / 'stat').read_text()
+                fields = stat[stat.rfind(')') + 2:].split()
+                seconds = (int(fields[11]) + int(fields[12])) / ticks
+                tid = int(task.name)
+                key = (process['pid'], tid)
+                prior = previous.get(key)
+                pct = ((seconds - prior) / max(wall - previous_wall, 1e-6)
+                       if prior is not None and previous_wall is not None else None)
+                result.append({'pid': process['pid'], 'tid': tid, 'label': process['label'],
+                               'name': (task / 'comm').read_text().strip(),
+                               'cpu_seconds': seconds,
+                               'cpu_pct': max(0, pct) if pct is not None else None})
+            except (OSError, ValueError, IndexError, PermissionError):
+                continue
+    return result
+
+
 def _descendants(table, root_pid):
     pids = {root_pid}
     changed = True
@@ -169,6 +198,7 @@ def _read_csv(path):
                              "tegra": json.loads(row['tegra_json']) if row['tegra_json'] else None,
                              "cpu_cores": json.loads(row['cpu_cores_json']) if row['cpu_cores_json'] else None,
                              "processes": json.loads(row['processes_json']) if row['processes_json'] else None,
+                             "threads": json.loads(row['threads_json']) if row.get('threads_json') else None,
                              "raw": row['raw']})
             except (ValueError, KeyError, json.JSONDecodeError):
                 continue
@@ -278,6 +308,17 @@ def _window_summary(rows, start, end, interval, temp_threshold, process_cpu):
         if p['label'] in ('sysmon', 'tegrastats'):
             process_cpu[p['label']] = {"cpu_seconds": p['cpu_seconds'],
                                        "cpu_pct_mean": p['cpu_pct_mean']}
+    thread_samples = {}
+    for r in rows:
+        for thread in r.get('threads') or []:
+            key = (thread['label'], thread['pid'], thread['tid'], thread['name'])
+            thread_samples.setdefault(key, []).append(thread.get('cpu_pct'))
+    thread_summary = [
+        {'label': label, 'pid': pid, 'tid': tid, 'name': name,
+         'cpu_pct_mean': float(_mean([v for v in values if v is not None]))
+         if any(v is not None for v in values) else None}
+        for (label, pid, tid, name), values in sorted(thread_samples.items())
+    ]
     windows = []
     return {
         "window": {"t_start": start, "t_end": end, "duration_s": max(0, end - start),
@@ -292,6 +333,7 @@ def _window_summary(rows, start, end, interval, temp_threshold, process_cpu):
                 "max_core_mean_pct": max(core_means_nonnull, default=None),
                 "cores_over_50_mean": sum(x > 50 for x in core_means_nonnull) if core_means_nonnull else None,
                 "hottest_core_util_pct_p50": _stats(peak_nonnull)['p50'],
+                "threads": thread_summary,
                 "core_freq_mhz_min": min((v for col in freqs for v in col if v is not None), default=None),
                 "core_freq_below_max_ratio": (sum(v < max_freq for col in freqs for v in col if v is not None) /
                                                sum(v is not None for col in freqs for v in col))
@@ -425,22 +467,23 @@ def summarize_capture(out_dir, t_start, t_end, interval=0.5, long_window_s=60, t
     return stats
 
 
-def _write_row(writer, wall, source, tegra=None, cores=None, processes=None, raw=''):
+def _write_row(writer, wall, source, tegra=None, cores=None, processes=None, raw='', threads=None):
     writer.writerow({"wall_time": wall, "source": source,
                      "tegra_json": json.dumps(tegra, separators=(',', ':')) if tegra is not None else '',
                      "cpu_cores_json": json.dumps(cores, separators=(',', ':')) if cores is not None else '',
                      "processes_json": json.dumps(processes, separators=(',', ':')) if processes is not None else '',
+                     "threads_json": json.dumps(threads, separators=(',', ':')) if threads is not None else '',
                      "raw": raw.rstrip()})
 
 
 def _write_normalized_csv(path, rows):
     with open(path, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=['wall_time', 'source', 'tegra_json', 'cpu_cores_json',
-                                               'processes_json', 'raw'])
+                                               'processes_json', 'threads_json', 'raw'])
         writer.writeheader()
         for row in sorted(rows, key=lambda item: item['wall_time']):
             _write_row(writer, row['wall_time'], row['source'], row.get('tegra'), row.get('cpu_cores'),
-                       row.get('processes'), row.get('raw', ''))
+                       row.get('processes'), row.get('raw', ''), row.get('threads'))
 
 
 def capture(args):
@@ -463,11 +506,12 @@ def capture(args):
         source_error = (None if args.log and Path(args.log).is_file() else
                         ("log source selected without --log path" if not args.log else
                          f"tegrastats log is not readable: {args.log}"))
-    prev_cpu, prev_procs = None, {}
+    prev_cpu, prev_procs, prev_threads, prev_thread_wall = None, {}, {}, None
     bad_lines = 0
     last_tick = time.monotonic()
     with open(csv_path, 'w', newline='', encoding='utf-8') as f:
-        writer = csv.DictWriter(f, fieldnames=['wall_time', 'source', 'tegra_json', 'cpu_cores_json', 'processes_json', 'raw'])
+        writer = csv.DictWriter(f, fieldnames=['wall_time', 'source', 'tegra_json', 'cpu_cores_json',
+                                               'processes_json', 'threads_json', 'raw'])
         writer.writeheader()
         ready = out / 'sysmon.ready'
         ready.write_text(str(os.getpid()), encoding='ascii')
@@ -479,6 +523,7 @@ def capture(args):
                     p['pid'] != args.tegrastats_pid for p in process_items):
                 process_items.append(table[args.tegrastats_pid])
             desc = _label_processes(process_items, args.pid, args.tracker_pids)
+            thread_rows = _thread_table(desc, prev_threads, prev_thread_wall, wall)
             core_load = {}
             if prev_cpu:
                 for name, (total, idle) in cpu_now.items():
@@ -500,10 +545,13 @@ def capture(args):
                         tegra = None
                 elif tegra_proc.poll() is not None:
                     raise RuntimeError(f"tegrastats exited ({tegra_proc.returncode}): {tegra_proc.stderr.read()}")
-            _write_row(writer, wall, 'live' if tegra_proc else 'proc', tegra, core_load or None, proc_rows, raw)
+            _write_row(writer, wall, 'live' if tegra_proc else 'proc', tegra, core_load or None,
+                       proc_rows, raw, thread_rows)
             f.flush()
             prev_cpu = cpu_now
             prev_procs = {p['pid']: (p['cpu_seconds'], wall) for p in desc}
+            prev_threads = {(t['pid'], t['tid']): t['cpu_seconds'] for t in thread_rows}
+            prev_thread_wall = wall
             wait = args.interval - (time.monotonic() - last_tick)
             if wait > 0 and not tegra_proc:
                 time.sleep(wait)

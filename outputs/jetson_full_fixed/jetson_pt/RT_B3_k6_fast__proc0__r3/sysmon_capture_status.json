@@ -1,9 +1,0 @@
-{
-  "source": "log",
-  "log_path": "/home/orin/emo/EmoOcSortJetson/outputs/jetson_full_fixed/tegrastats_20261130_215424.log",
-  "source_unavailable_reason": null,
-  "tegrastats_pid": 7902,
-  "bad_tegrastats_lines": 0,
-  "capture_t_start": 1796054536.3467789,
-  "capture_t_end": 1796054554.3624861
-}

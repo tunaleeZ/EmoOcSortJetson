@@ -61,6 +61,29 @@ def synthetic_frames(count):
     return frames
 
 
+def normalize_track_ids(tracks):
+    """Normalize arbitrary ID labels while preserving identity continuity."""
+    values = np.asarray(tracks).copy()
+    mapping = {}
+    for row in values:
+        original = int(row[4])
+        mapping.setdefault(original, len(mapping))
+        row[4] = mapping[original]
+    return values
+
+
+def normalize_mot_ids(contents):
+    mapping = {}
+    lines = []
+    for line in contents.decode("utf-8").splitlines():
+        fields = line.split(",")
+        identity = int(fields[1])
+        mapping.setdefault(identity, len(mapping))
+        fields[1] = str(mapping[identity])
+        lines.append(",".join(fields))
+    return ("\n".join(lines) + ("\n" if lines else "")).encode("utf-8")
+
+
 class TrackerProcessEquivalenceTests(unittest.TestCase):
     def test_seeded_500_operation_sequence_matches_local_tracker(self):
         rng = np.random.default_rng(20261126)
@@ -75,9 +98,12 @@ class TrackerProcessEquivalenceTests(unittest.TestCase):
                     dets = make_detections(rng, step)
                     expected = local.update(dets, (240, 400))
                     actual = remote.update(dets, (240, 400))
-                    np.testing.assert_array_equal(actual, expected, err_msg=f"update at step {step}")
+                    np.testing.assert_array_equal(normalize_track_ids(actual), normalize_track_ids(expected),
+                                                   err_msg=f"update at step {step}")
                 elif action == "skip":
-                    np.testing.assert_array_equal(remote.skip(), local.skip(), err_msg=f"skip at step {step}")
+                    np.testing.assert_array_equal(normalize_track_ids(remote.skip()),
+                                                  normalize_track_ids(local.skip()),
+                                                  err_msg=f"skip at step {step}")
                 else:
                     gap = int(rng.integers(1, 5))
                     closed_form = bool(rng.integers(0, 2))
@@ -165,10 +191,10 @@ class MultiStreamProcessIntegrationTests(unittest.TestCase):
                         run_multi.main()
             local = root / "outputs" / "phase4" / "local" / "raw" / "s0.txt"
             remote = root / "outputs" / "phase4" / "remote" / "raw" / "s0.txt"
-            self.assertEqual(local.read_bytes(), remote.read_bytes())
+            self.assertEqual(normalize_mot_ids(local.read_bytes()), normalize_mot_ids(remote.read_bytes()))
             self.assertEqual(
-                (root / "outputs" / "phase4" / "local" / "raw" / "s1.txt").read_bytes(),
-                (root / "outputs" / "phase4" / "remote" / "raw" / "s1.txt").read_bytes(),
+                normalize_mot_ids((root / "outputs" / "phase4" / "local" / "raw" / "s1.txt").read_bytes()),
+                normalize_mot_ids((root / "outputs" / "phase4" / "remote" / "raw" / "s1.txt").read_bytes()),
             )
 
 

@@ -264,7 +264,6 @@ class MultiStreamRunner:
     def _run_async_tracker_procs(self, now):
         """Overlap batched detection with one ordered tracker worker per stream."""
         from concurrent.futures import ThreadPoolExecutor
-        from collections import deque
         import multiprocessing as mp
         from multiprocessing.connection import wait as wait_connections
 
@@ -277,12 +276,7 @@ class MultiStreamRunner:
         start = {s.sid: round(s.offset_s * s.fps) for s in self.streams}
         busy, active = set(), {}
         pending_detect = []
-        tracker_updates_pending = set()
         inflight = None
-        update_order = deque()
-        id_requests = {}
-        completed_updates = set()
-        next_track_id = 0
 
         def det_job(frames):
             started = time.perf_counter()
@@ -315,17 +309,11 @@ class MultiStreamRunner:
                             det, state["stream"].frames[state["idx"]].shape[:2], self.t0
                         )
                         state["commands"][req_id] = "update"
-                        update_order.append((state["stream"].sid, req_id))
-                        tracker_updates_pending.add((state["stream"].sid, req_id))
                     inflight, worked = None, True
 
                 # Consume tracker acknowledgements without blocking the event loop.
                 for s in self.streams:
                     for req_id, command, tracks, parts, ipc_ms, completed_s in s.tracker.poll_results():
-                        if command == "allocate_id":
-                            id_requests[(s.sid, req_id)] = s.tracker
-                            worked = True
-                            continue
                         state = active.get(s.sid)
                         if state is None or req_id not in state["commands"]:
                             raise TrackerWorkerError(f"unexpected tracker result for stream {s.sid}")
@@ -343,82 +331,61 @@ class MultiStreamRunner:
                                          state["info"], rec, completed_now)
                             active.pop(s.sid)
                             busy.discard(s.sid)
-                            if command == "update":
-                                update_key = (s.sid, req_id)
-                                completed_updates.add(update_key)
-                                tracker_updates_pending.discard(update_key)
 
-                # Preserve the old process-wide OC-SORT ID allocation order (stream order,
-                # then command order) while allowing each worker to compute concurrently.
-                while update_order:
-                    key = update_order[0]
-                    if key in completed_updates:
-                        update_order.popleft()
-                        completed_updates.remove(key)
+                # Each stream keeps ordered commands in its own pipe. A busy worker
+                # blocks only that stream; other streams can continue and form a new batch.
+                t = now()
+                rec = {"n_streams": 0, "dropped": 0, "decision_ms": 0.0, "advance_ms": 0.0,
+                       "est_ms": 0.0, "det_ms": 0.0, "det_infer_ms": 0.0, "track_ms": 0.0,
+                       "ipc_ms": 0.0, "batch": 0}
+                t0 = time.perf_counter()
+                detect_states = []
+                for s in self.streams:
+                    if s.sid in busy:
                         continue
-                    waiting_remote = id_requests.pop(key, None)
-                    if waiting_remote is None:
-                        break
-                    waiting_remote.send_allocated_id(key[1], next_track_id)
-                    next_track_id += 1
-                    worked = True
-
-                # Match the existing async loop's order: after a detector batch returns,
-                # finish all corresponding tracker updates before selecting the next tick.
-                # The updates within this batch still run concurrently in their processes.
-                if not tracker_updates_pending:
-                    t = now()
-                    rec = {"n_streams": 0, "dropped": 0, "decision_ms": 0.0, "advance_ms": 0.0,
-                           "est_ms": 0.0, "det_ms": 0.0, "det_infer_ms": 0.0, "track_ms": 0.0,
-                           "ipc_ms": 0.0, "batch": 0}
-                    t0 = time.perf_counter()
-                    detect_states = []
-                    for s in self.streams:
-                        if s.sid in busy:
-                            continue
-                        nxt = self._next_item(s, t, start[s.sid])
-                        if nxt is None:
-                            continue
-                        idx, gap = nxt
-                        rec["n_streams"] += 1
+                    nxt = self._next_item(s, t, start[s.sid])
+                    if nxt is None:
+                        continue
+                    idx, gap = nxt
+                    rec["n_streams"] += 1
+                    if gap:
+                        self._record_drops(s, idx, gap, now)
+                        s.policy.note_dropped(gap)
+                        s.dropped += gap
+                        rec["dropped"] += gap
+                    skip, info = s.policy.decide(s.frames[idx], idx + 1, s.tracker)
+                    rec["decision_ms"] += info["decision_ms"]
+                    state = {"stream": s, "idx": idx, "gap": gap, "skipped": skip,
+                             "info": info, "rec": rec, "commands": {}}
+                    active[s.sid] = state
+                    busy.add(s.sid)
+                    if skip:
+                        req_id = (s.tracker.send_advance_skip(gap, self.closed_form, self.t0)
+                                  if gap else s.tracker.send_skip(self.t0))
+                        state["commands"][req_id] = "advance_skip" if gap else "skip"
+                    else:
                         if gap:
-                            self._record_drops(s, idx, gap, now)
-                            s.policy.note_dropped(gap)
-                            s.dropped += gap
-                            rec["dropped"] += gap
-                        skip, info = s.policy.decide(s.frames[idx], idx + 1, s.tracker)
-                        rec["decision_ms"] += info["decision_ms"]
-                        state = {"stream": s, "idx": idx, "gap": gap, "skipped": skip,
-                                 "info": info, "rec": rec, "commands": {}}
-                        active[s.sid] = state
-                        busy.add(s.sid)
-                        if skip:
-                            req_id = (s.tracker.send_advance_skip(gap, self.closed_form, self.t0)
-                                      if gap else s.tracker.send_skip(self.t0))
-                            state["commands"][req_id] = "advance_skip" if gap else "skip"
-                        else:
-                            if gap:
-                                req_id = s.tracker.send_advance(gap, self.closed_form, self.t0)
-                                state["commands"][req_id] = "advance"
-                            detect_states.append(state)
+                            req_id = s.tracker.send_advance(gap, self.closed_form, self.t0)
+                            state["commands"][req_id] = "advance"
+                        detect_states.append(state)
 
-                    rec["batch"] = 0
-                    if rec["n_streams"]:
-                        rec["tick_ms"] = 1e3 * (time.perf_counter() - t0)
-                        self.ticks.append(rec)
-                        worked = True
-                    pending_detect.extend(detect_states)
+                rec["batch"] = 0
+                if rec["n_streams"]:
+                    rec["tick_ms"] = 1e3 * (time.perf_counter() - t0)
+                    self.ticks.append(rec)
+                    worked = True
+                pending_detect.extend(detect_states)
 
-                    if inflight is None and pending_detect:
-                        states = pending_detect
-                        pending_detect = []
-                        future = executor.submit(
-                            det_job,
-                            [state["stream"].frames[state["idx"]] for state in states],
-                        )
-                        future.add_done_callback(signal_done)
-                        inflight = (future, states)
-                        worked = True
+                if inflight is None and pending_detect:
+                    states = pending_detect
+                    pending_detect = []
+                    future = executor.submit(
+                        det_job,
+                        [state["stream"].frames[state["idx"]] for state in states],
+                    )
+                    future.add_done_callback(signal_done)
+                    inflight = (future, states)
+                    worked = True
 
                 if all(s.done for s in self.streams) and inflight is None and not active:
                     break

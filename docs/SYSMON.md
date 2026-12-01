@@ -18,8 +18,8 @@ Kết quả xuất hiện dưới `outputs/<phase>/<exp>/` (hoặc `EMO_OUTPUT_R
 - `config.json`: cấu hình runner, trạng thái `nvpmodel`, trạng thái `jetson_clocks`, dòng tegrastats gần nhất trước lần chạy và lựa chọn sysmon.
 - `summary.json`: số liệu runner, `t_start_wall`/`t_end_wall`, latency mean/p95/p99/max theo luồng và toàn bộ luồng; khi sysmon bật có đường dẫn và số lượng sự kiện frame.
 - `frame_events.jsonl`: chỉ tạo khi sysmon bật ở chế độ realtime; mỗi dòng ghi frame được xử lý hoặc rơi cùng thời điểm đến và độ trễ. Dữ liệu này dùng để tính drop ratio và p95 latency theo cửa sổ dài.
-- `sysmon.csv`: chuỗi mẫu hệ thống. JSON trong các cột `tegra_json`, `cpu_cores_json`, `processes_json` được giữ nguyên theo từng mẫu.
-- `sysmon.json`: tổng hợp hệ thống trong đúng khoảng `[t_start_wall, t_end_wall]`.
+- `sysmon.csv`: chuỗi mẫu hệ thống. JSON trong các cột `tegra_json`, `cpu_cores_json`, `processes_json`, `threads_json` được giữ nguyên theo từng mẫu.
+- `sysmon.json`: tổng hợp hệ thống trong đúng khoảng `[t_start_wall, t_end_wall]`; `cpu.threads` báo CPU trung bình theo TID, còn `mem.processes` báo CPU/RSS/PSS theo process.
 - `sysmon_capture_status.json`: nguồn tegrastats, khoảng lấy mẫu và lỗi nguồn nếu có.
 - `sysmon.stderr.log`: lỗi khởi chạy bộ lấy mẫu nếu có.
 
@@ -41,6 +41,14 @@ Timestamp trong file log tegrastats là giờ cục bộ, độ phân giải m�
 python tools/run_phase4.py ksweep --phase tracker_ab \
   --tracker_procs both --repeat 3 --sysmon 1 --long_window_s 60
 ```
+
+Để chạy ma trận bốn luồng, kiểm tra năm luồng và các lượt ổn định 10 phút k=2/3 trong một phase mới:
+
+```bash
+bash tools/jetson_tracker_process_rerun.sh
+```
+
+Script đặt MAXN và khóa clock, tạo phase timestamp mới, giới hạn BLAS/OMP một thread, lấy CPU từng thread/process và tổng hợp mean ± độ lệch chuẩn mẫu bằng `tools/summarize_tracker_process.py`. Mặc định chạy ba lần; có thể đặt `REPEAT`, `LONG_DURATION_S`, `PHASE`, `PY` và `EMO_OUTPUT_ROOT` qua môi trường.
 
 Có thể chỉ chạy một chế độ với `--tracker_procs 0` hoặc `1`. Các cấu hình `ncc` và `async_gpu=0` bị bỏ qua ở phía process 1 vì chưa được hỗ trợ. Mỗi lần lặp phải có tên mới; `run_phase4.py` bỏ qua thư mục đã có `metrics.json` trừ khi truyền `--force`.
 
@@ -131,50 +139,6 @@ Mỗi phần tử `windows` trong `sysmon.json` có nhiệt độ tối đa từ
 
 Các khoảng trống lớn hơn 1.5 lần chu kỳ lấy mẫu được ghi trong `window.gaps`. `sysmon.json` cũng ghi nguyên nhân trường không đọc được trong `unavailable`. Ví dụ log có sẵn không chứa xung GPU trong `GR3D_FREQ`, nên `gpu_freq_mhz` là null với lý do cụ thể. Nếu kernel từ chối `smaps_rollup`, PSS process tương ứng là null. Không suy luận throttling chỉ từ nhiệt độ: `throttle_suspected` cần thấy xung CPU thấp hơn mức cao nhất quan sát được cùng cảnh báo nhiệt độ, nhưng vẫn chỉ là nghi vấn vì chương trình không có trạng thái throttle phần cứng hoặc clock lock làm chuẩn.
 
-## Ví dụ từ log tegrastats hiện có
-
-Parser đã đọc được 6.829/6.829 dòng (100%) từ `outputs/tegrastats_20261120_163857.log`. Dòng đầu được phân tích thành:
-
-```json
-{
-  "ram_used_mb": 2444,
-  "ram_total_mb": 30697,
-  "swap_used_mb": 0,
-  "cpu_core_count": 12,
-  "cpu_core_10": {"util_pct": 100.0, "freq_mhz": 2201.0},
-  "temperatures_c": {"cpu": 41.5, "tj": 41.5},
-  "power_mw": {
-    "VDD_GPU_SOC": {"instant_mw": 4401.0, "avg_mw": 4401.0},
-    "VDD_CPU_CV": {"instant_mw": 3601.0, "avg_mw": 3601.0},
-    "VIN_SYS_5V0": {"instant_mw": 3511.0, "avg_mw": 3511.0}
-  }
-}
-```
-
-Một phần `sysmon.json` tổng hợp từ 31 dòng đầu của file log:
-
-```json
-{
-  "window": {"duration_s": 16.0, "samples": 31, "sample_gap_max_s": 1.0},
-  "cpu": {"max_core_mean_pct": 78.65, "cores_over_50_mean": 1},
-  "gpu": {"gpu_freq_mhz": {"mean": null, "p50": null, "p95": null, "max": null}},
-  "mem": {"ram_used_mb": {"max": 4355.0}, "total_pss_mb_max": null},
-  "power": {
-    "VDD_GPU_SOC": {"mean_mw": 13370.81, "p95_mw": 28011.0, "max_mw": 30412.0}
-  },
-  "thermal": {"max_c": {"cpu": 43.968, "tj": 43.968}, "throttle_suspected": false},
-  "unavailable": {
-    "pss": "no process /proc samples were included in this log-only capture",
-    "gpu_frequency": "this tegrastats format did not expose GR3D_FREQ clock data",
-    "frame_window_metrics": "runner summary has no timestamped frame events"
-  }
-}
-```
-
-Toàn bộ JSON ví dụ đã sinh từ các dòng đó có tại [`docs/examples/sysmon_from_tegrastats_log.json`](examples/sysmon_from_tegrastats_log.json).
-
-Đây chỉ là ví dụ phân tích log đã lưu; không phải phép đo hiệu năng mới. Các dòng log có độ phân giải thời gian 1 giây nên trong ví dụ có khoảng trống 1 giây so với chu kỳ mặc định 0.5 giây.
-
 ## Tiêu chí cần đo trên Jetson
 
-Chạy offline có và không có sysmon ít nhất ba lần xen kẽ để so sánh overhead; kiểm tra chênh lệch throughput và tổng CPU của sysmon/tegrastats. Chạy tracker process 0/1 với cùng weights, cache, sequence và cấu hình; sau đó chạy dài 30 phút với cửa sổ 60 giây. Repo hiện chưa có số liệu mới từ Jetson, vì vậy không có kết luận hiệu năng nào được rút ra ở đây.
+Chạy offline có và không có sysmon ít nhất ba lần xen kẽ để so sánh overhead; kiểm tra chênh lệch throughput và tổng CPU của sysmon/tegrastats. Chạy tracker process 0/1 với cùng weights, cache, sequence và cấu hình; sau đó chạy dài 10 phút trở lên với cửa sổ 60 giây. Không kết luận hiệu năng chỉ từ log gộp hoặc lượt ngắn. Xem [đề xuất tách tracker](PROPOSAL_tracker_process.md) để biết đường cơ sở từ báo cáo lần 1, phạm vi chưa kiểm chứng và tiêu chí quyết định.

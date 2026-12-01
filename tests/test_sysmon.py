@@ -17,12 +17,15 @@ from tools import summarize_sysmon
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LOG = ROOT / 'outputs' / 'tegrastats_20261120_163857.log'
 
 
 class TestTegraStatsParser(unittest.TestCase):
     def test_existing_log_and_first_line_values(self):
-        lines = LOG.read_text().splitlines()
+        lines = [
+            'RAM 2444/30697MB SWAP 0/0MB CPU [0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,0%@2201,100%@2201,0%@2201] '
+            'GR3D_FREQ 1% cpu@41.5C tj@41.5C VDD_GPU_SOC 4401mW/4400mW VDD_CPU_CV 3601mW/3600mW VIN_SYS_5V0 3511mW/3510mW',
+            'RAM 2500/30697MB CPU [10%@2201] GR3D_FREQ 2% cpu@42C',
+        ]
         parsed = [sysmon.parse_tegrastats_line(line) for line in lines]
         self.assertGreaterEqual(sum(x['ram_used_mb'] is not None for x in parsed) / len(lines), 0.99)
         first = parsed[0]
@@ -91,7 +94,7 @@ class TestSysmonSummaries(unittest.TestCase):
         ]
         with open(path, 'w', newline='') as f:
             w = csv.DictWriter(f, fieldnames=['wall_time', 'source', 'tegra_json', 'cpu_cores_json',
-                                               'processes_json', 'raw'])
+                                               'processes_json', 'threads_json', 'raw'])
             w.writeheader()
             for i, (stamp, util, freq, power, temp) in enumerate(samples):
                 tegra = {'cpu_cores': [{'util_pct': util[0], 'freq_mhz': freq[0]},
@@ -102,7 +105,12 @@ class TestSysmonSummaries(unittest.TestCase):
                          'power_mw': {'RAIL_A': {'instant_mw': power, 'avg_mw': power - 1}}}
                 processes = [dict(p, cpu_seconds=p['cpu_seconds'] + i * 0.1) for p in proc_rows]
                 sysmon._write_row(w, stamp, 'log', tegra,
-                                  {'cpu0': util[0], 'cpu1': util[1]}, processes)
+                                  {'cpu0': util[0], 'cpu1': util[1]}, processes, threads=[
+                                      {'pid': 100, 'tid': 100, 'label': 'main', 'name': 'python',
+                                       'cpu_seconds': 1 + i * .1, 'cpu_pct': 50 + i},
+                                      {'pid': 100, 'tid': 110, 'label': 'main', 'name': 'python',
+                                       'cpu_seconds': .2 + i * .1, 'cpu_pct': 25 + i},
+                                  ])
 
     def test_known_stats_gaps_throttle_and_long_windows(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -128,6 +136,8 @@ class TestSysmonSummaries(unittest.TestCase):
             self.assertEqual(result['power']['RAIL_A']['p95_mw'], 69)
             self.assertEqual(result['power']['RAIL_A']['max_mw'], 70)
             self.assertEqual(result['mem']['ram_used_mb']['max'], 120)
+            self.assertEqual(len(result['cpu']['threads']), 2)
+            self.assertEqual(result['cpu']['threads'][0]['cpu_pct_mean'], 51)
             self.assertTrue(result['thermal']['throttle_suspected'])
             self.assertEqual(result['thermal']['max_c']['cpu'], 82)
             self.assertEqual(result['windows'][0]['drop_ratio'], .5)
